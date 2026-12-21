@@ -1,0 +1,206 @@
+"use client";
+
+import { useState } from "react";
+import { Icon } from "@/components/Icon";
+import { readAttribution, track } from "@/lib/track";
+import { useMarket } from "./MarketContext";
+
+const INCLUDED = [
+  "Ebook PDF de 97 pages",
+  "15 chapitres avec méthode, cas pratique et atelier",
+  "100 prompts ChatGPT et Claude",
+  "50 idées de business + 30 idées de produits digitaux",
+  "Scripts de prospection et modèles de campagnes",
+  "Planificateur, checklist de lancement et plan de 30 jours",
+];
+
+export function Checkout({ storeReady, testMode }: { storeReady: boolean; testMode: boolean }) {
+  const { markets, market, setCode } = useMarket();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [showPromo, setShowPromo] = useState(false);
+  const [promo, setPromo] = useState("");
+  const [promoInfo, setPromoInfo] = useState<{ amount: string; discount: string } | null>(null);
+  const [promoError, setPromoError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  async function applyPromo() {
+    setPromoError(null);
+    setPromoInfo(null);
+    if (!promo.trim()) return;
+    const res = await fetch("/api/promo", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ market: market.code, promo }),
+    });
+    const j = await res.json();
+    if (!res.ok) setPromoError(j.error ?? "Code invalide.");
+    else setPromoInfo(j);
+  }
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+    const honeypot = (new FormData(e.currentTarget).get("website") as string) ?? "";
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ market: market.code, name, email, promo: promoInfo ? promo : null, website: honeypot, ...readAttribution() }),
+      });
+      const j = await res.json();
+      if (!res.ok) throw new Error(j.error ?? "Une erreur est survenue.");
+      track("InitiateCheckout", { value: market.value, currency: market.currency, eventId: `ic-${j.orderId}` });
+      sessionStorage.setItem("dc_last_order", JSON.stringify({ id: j.orderId, key: j.accessKey }));
+      // Petite attente pour laisser partir l'événement avant de quitter la page.
+      setTimeout(() => window.location.assign(j.checkoutUrl), 250);
+    } catch (err) {
+      setError((err as Error).message);
+      setLoading(false);
+    }
+  }
+
+  const changeMarket = (c: string) => {
+    setCode(c);
+    setPromoInfo(null);
+    setPromoError(null);
+  };
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
+      <div className="rounded-3xl border border-white/10 bg-gradient-to-b from-navy-800/80 to-navy-900 p-6 sm:p-8">
+        <p className="text-sm font-semibold uppercase tracking-widest text-mint">Prix de lancement</p>
+        <div className="mt-5" role="radiogroup" aria-label="Choisissez votre marché">
+          <div className="grid grid-cols-3 gap-2 rounded-2xl bg-navy-950/70 p-1.5">
+            {markets.map((m) => (
+              <button
+                key={m.code}
+                type="button"
+                role="radio"
+                aria-checked={m.code === market.code}
+                onClick={() => changeMarket(m.code)}
+                className={`rounded-xl px-2 py-2.5 text-sm font-semibold transition ${
+                  m.code === market.code ? "bg-violet text-white shadow-lg shadow-violet/30" : "text-white/70 hover:bg-white/5"
+                }`}
+              >
+                <span className="mr-1" aria-hidden>{m.flag}</span>
+                {m.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="mt-7 flex items-end gap-3">
+          <span className="font-display text-5xl font-bold tracking-tight sm:text-6xl" aria-live="polite">
+            {promoInfo ? promoInfo.amount : market.price}
+          </span>
+          {(promoInfo || market.compareAt) && (
+            <span className="mb-2 text-lg text-white/40 line-through">{promoInfo ? market.price : market.compareAt}</span>
+          )}
+        </div>
+        <p className="mt-2 text-sm text-white/60">Paiement unique · accès immédiat après confirmation</p>
+        <ul className="mt-7 space-y-3">
+          {INCLUDED.map((i) => (
+            <li key={i} className="flex gap-3 text-[15px] text-white/85">
+              <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-mint/15 text-mint">
+                <Icon name="check" className="h-3.5 w-3.5" />
+              </span>
+              {i}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <form onSubmit={submit} className="rounded-3xl border border-violet/30 bg-white p-6 text-navy shadow-2xl shadow-violet/20 sm:p-8">
+        {testMode && (
+          <p className="mb-5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">
+            Mode test activé : aucun paiement réel ne sera effectué.
+          </p>
+        )}
+        <h3 className="text-2xl font-bold">Recevez votre guide</h3>
+        <p className="mt-1 text-sm text-navy/60">Le lien de téléchargement est envoyé à cette adresse email.</p>
+
+        <label className="mt-6 block text-sm font-semibold" htmlFor="name">Nom complet</label>
+        <input
+          id="name"
+          required
+          minLength={2}
+          maxLength={80}
+          autoComplete="name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          className="mt-1.5 w-full rounded-xl border border-navy/15 bg-white px-4 py-3 text-base outline-none ring-violet/40 focus:border-violet focus:ring-4"
+          placeholder="Ex. Awa Diop"
+        />
+        <label className="mt-4 block text-sm font-semibold" htmlFor="email">Adresse email</label>
+        <input
+          id="email"
+          type="email"
+          required
+          maxLength={160}
+          autoComplete="email"
+          inputMode="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className="mt-1.5 w-full rounded-xl border border-navy/15 bg-white px-4 py-3 text-base outline-none ring-violet/40 focus:border-violet focus:ring-4"
+          placeholder="vous@exemple.com"
+        />
+        <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
+
+        {!showPromo ? (
+          <button type="button" onClick={() => setShowPromo(true)} className="mt-4 text-sm font-semibold text-violet hover:underline">
+            J&apos;ai un code promo
+          </button>
+        ) : (
+          <div className="mt-4">
+            <label className="block text-sm font-semibold" htmlFor="promo">Code promo</label>
+            <div className="mt-1.5 flex gap-2">
+              <input
+                id="promo"
+                value={promo}
+                onChange={(e) => {
+                  setPromo(e.target.value.toUpperCase());
+                  setPromoInfo(null);
+                }}
+                className="w-full rounded-xl border border-navy/15 px-4 py-3 uppercase outline-none ring-violet/40 focus:border-violet focus:ring-4"
+                maxLength={32}
+              />
+              <button type="button" onClick={applyPromo} className="rounded-xl border border-navy/15 px-4 font-semibold hover:bg-navy/5">
+                Appliquer
+              </button>
+            </div>
+            {promoInfo && <p className="mt-1.5 text-sm font-medium text-emerald-700">Code appliqué : −{promoInfo.discount}</p>}
+            {promoError && <p className="mt-1.5 text-sm text-red-600">{promoError}</p>}
+          </div>
+        )}
+
+        {error && (
+          <p role="alert" className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+            {error}
+          </p>
+        )}
+
+        <button
+          type="submit"
+          disabled={loading || !storeReady}
+          className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-violet px-6 py-4 text-lg font-bold text-white shadow-xl shadow-violet/30 transition hover:bg-violet-600 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {loading ? "Redirection vers le paiement…" : `Obtenir mon guide — ${promoInfo ? promoInfo.amount : market.price}`}
+          {!loading && <Icon name="arrow" />}
+        </button>
+        {!storeReady && <p className="mt-3 text-center text-sm text-navy/60">Les commandes ouvrent très bientôt.</p>}
+
+        <div className="mt-5 grid grid-cols-3 gap-2 text-center text-[11px] font-medium text-navy/60 sm:text-xs">
+          <div className="flex flex-col items-center gap-1"><Icon name="lock" className="h-4 w-4 text-violet" />Paiement sécurisé</div>
+          <div className="flex flex-col items-center gap-1"><Icon name="mail" className="h-4 w-4 text-violet" />Envoi par email</div>
+          <div className="flex flex-col items-center gap-1"><Icon name="phone" className="h-4 w-4 text-violet" />Lisible sur mobile</div>
+        </div>
+        <p className="mt-5 text-center text-xs text-navy/50">
+          En commandant, vous acceptez les <a href="/conditions-de-vente" className="underline">conditions de vente</a> et la{" "}
+          <a href="/confidentialite" className="underline">politique de confidentialité</a>.
+        </p>
+      </form>
+    </div>
+  );
+}
