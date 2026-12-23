@@ -1,0 +1,13 @@
+# blinky.digital — boutique DIGITAL CASH 2027 (Next.js)
+# Netlify détecte Next.js et active automatiquement son adaptateur (fonctions serveur, images, proxy).
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+# Adaptateur officiel Netlify pour Next.js (fonctions serveur pour les API, l'admin et le proxy)
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
