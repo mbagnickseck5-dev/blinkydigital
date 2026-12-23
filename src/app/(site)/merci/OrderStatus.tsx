@@ -32,6 +32,11 @@ export function OrderStatus() {
   useEffect(() => {
     try {
       if (window.top && window.top !== window.self) window.top.location.href = window.location.href;
+      // Retour dans la fenêtre de paiement : on prévient la page du site et on ferme la fenêtre.
+      else if (window.opener && window.opener.location.origin === window.location.origin) {
+        window.opener.location.href = window.location.href;
+        window.close();
+      }
     } catch {}
   }, []);
 

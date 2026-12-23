@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { readAttribution, track } from "@/lib/track";
 import { useMarket } from "./MarketContext";
@@ -41,6 +41,18 @@ export function Checkout({ storeReady, testMode, promos }: { storeReady: boolean
   const [loading, setLoading] = useState(false);
   const [pay, setPay] = useState<{ url: string; id: string; key: string } | null>(null);
   const router = useRouter();
+  const popup = useRef<Window | null>(null);
+
+  /** Ouvre (ou rouvre) la page de paiement dans une petite fenêtre au-dessus du site. */
+  function openPopup(url: string): Window | null {
+    const w = 480;
+    const h = 760;
+    const left = Math.max(0, window.screenX + (window.outerWidth - w) / 2);
+    const top = Math.max(0, window.screenY + (window.outerHeight - h) / 2);
+    const win = window.open(url, "paiement-chariow", `popup=yes,width=${w},height=${h},left=${left},top=${top}`);
+    popup.current = win;
+    return win;
+  }
 
   // Paiement affiché dans une fenêtre sur le site : on suit l'état de la commande côté serveur
   // (vérifié auprès du prestataire) et on passe à la page de confirmation dès qu'il est payé.
@@ -52,6 +64,9 @@ export function Checkout({ storeReady, testMode, promos }: { storeReady: boolean
         const res = await fetch(`/api/commandes/${pay.id}?cle=${encodeURIComponent(pay.key)}`, { cache: "no-store" });
         const j = res.ok ? await res.json() : null;
         if (!stop && j?.status === "paid") {
+          try {
+            popup.current?.close();
+          } catch {}
           router.push(`/merci?commande=${pay.id}&cle=${encodeURIComponent(pay.key)}`);
           return;
         }
@@ -88,6 +103,9 @@ export function Checkout({ storeReady, testMode, promos }: { storeReady: boolean
     e.preventDefault();
     setError(null);
     setLoading(true);
+    // La fenêtre doit s'ouvrir pendant le clic, sinon le navigateur la bloque : on l'ouvre vide
+    // puis on y charge la page de paiement dès qu'elle est créée.
+    const win = openPopup("about:blank");
     const honeypot = (new FormData(e.currentTarget).get("website") as string) ?? "";
     try {
       const res = await fetch("/api/checkout", {
@@ -99,15 +117,23 @@ export function Checkout({ storeReady, testMode, promos }: { storeReady: boolean
       if (!res.ok) throw new Error(j.error ?? "Une erreur est survenue.");
       track("InitiateCheckout", { value: market.value, currency: market.currency, eventId: `ic-${j.orderId}` });
       localStorage.setItem("dc_last_order", JSON.stringify({ id: j.orderId, key: j.accessKey }));
-      if (j.embed) {
-        // Le client reste sur le site : la page de paiement s'ouvre dans une fenêtre.
+      if (j.embed && win && !win.closed) {
+        // Le client reste sur le site : le paiement se fait dans une fenêtre au-dessus de la page,
+        // et la page suit l'état de la commande pour passer à la confirmation.
+        win.location.href = j.checkoutUrl;
         setPay({ url: j.checkoutUrl, id: j.orderId, key: j.accessKey });
         setLoading(false);
       } else {
+        try {
+          win?.close();
+        } catch {}
         // Petite attente pour laisser partir l'événement avant de quitter la page.
         setTimeout(() => window.location.assign(j.checkoutUrl), 250);
       }
     } catch (err) {
+      try {
+        win?.close();
+      } catch {}
       setError((err as Error).message);
       setLoading(false);
     }
@@ -123,7 +149,7 @@ export function Checkout({ storeReady, testMode, promos }: { storeReady: boolean
     <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
       {pay && (
         <div className="fixed inset-0 z-[100] flex items-end justify-center bg-navy-950/80 backdrop-blur-sm sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label="Paiement sécurisé">
-          <div className="flex h-[94dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl bg-white text-navy shadow-2xl sm:h-[88dvh] sm:rounded-3xl">
+          <div className="flex w-full max-w-md flex-col overflow-hidden rounded-t-3xl bg-white text-navy shadow-2xl sm:rounded-3xl">
             <div className="flex items-center justify-between gap-3 border-b border-navy/10 px-5 py-3">
               <p className="flex items-center gap-2 text-sm font-semibold">
                 <Icon name="lock" className="h-4 w-4 text-violet" />
@@ -133,13 +159,27 @@ export function Checkout({ storeReady, testMode, promos }: { storeReady: boolean
                 Fermer ✕
               </button>
             </div>
-            <iframe src={pay.url} title="Paiement sécurisé" className="w-full flex-1 border-0" allow="payment *; clipboard-write" />
-            <p className="border-t border-navy/10 px-5 py-2.5 text-center text-xs text-navy/60">
-              Une fois le paiement validé, vous êtes redirigé automatiquement.{" "}
-              <a href={pay.url} target="_blank" rel="noopener" className="font-semibold text-violet underline">
-                Ouvrir le paiement dans un nouvel onglet
-              </a>
-            </p>
+            <div className="flex flex-1 flex-col items-center justify-center px-6 py-10 text-center">
+              <span className="grid h-14 w-14 place-items-center rounded-full bg-violet/10 text-violet">
+                <Icon name="lock" className="h-7 w-7" />
+              </span>
+              <p className="mt-5 text-xl font-bold">Finalisez votre paiement dans la fenêtre Chariow</p>
+              <p className="mt-2 text-sm text-navy/60">
+                Mobile money ou carte. Dès que le paiement est validé, cette page passe automatiquement à la confirmation.
+              </p>
+              <div className="mx-auto mt-6 h-1.5 w-40 overflow-hidden rounded-full bg-navy/10">
+                <div className="h-full w-1/3 animate-pulse rounded-full bg-violet" />
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!openPopup(pay.url)) window.location.assign(pay.url);
+                }}
+                className="mt-7 rounded-2xl bg-violet px-6 py-3 font-bold text-white shadow-lg shadow-violet/30 hover:bg-violet-600"
+              >
+                Rouvrir la fenêtre de paiement
+              </button>
+            </div>
           </div>
         </div>
       )}
