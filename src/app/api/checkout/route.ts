@@ -43,6 +43,8 @@ function nationalNumber(digits: string, country: string): string {
   let d = digits.replace(/^00/, "");
   const dial = DIAL[country];
   if (dial && d.startsWith(dial) && d.length - dial.length >= 6) d = d.slice(dial.length);
+  // Préfixe national « 0 » (06…, 07…) : retiré, sauf en Côte d'Ivoire où il fait partie du numéro.
+  if (country !== "CI" && d.startsWith("0") && d.length > 8) d = d.slice(1);
   return d;
 }
 

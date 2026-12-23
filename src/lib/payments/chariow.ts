@@ -49,7 +49,21 @@ async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
     },
     cache: "no-store",
   });
-  if (!res.ok) throw new Error(`Chariow ${init.method ?? "GET"} ${path} → ${res.status} : ${(await res.text()).slice(0, 300)}`);
+  if (!res.ok) {
+    const text = (await res.text()).slice(0, 300);
+    // Erreur de saisie du client (téléphone, email…) : message à lui montrer.
+    if (res.status === 400 || res.status === 422) {
+      let msg = "";
+      try {
+        msg = String(JSON.parse(text).message ?? "");
+      } catch {}
+      console.warn(`Chariow ${path} → ${res.status} : ${text}`);
+      if (/phone/i.test(msg)) throw new CheckoutRefusedError("Numéro de téléphone invalide. Vérifiez le numéro et le pays choisi.");
+      if (/email/i.test(msg)) throw new CheckoutRefusedError("Adresse email refusée. Vérifiez-la et réessayez.");
+      if (/name/i.test(msg)) throw new CheckoutRefusedError("Indiquez votre prénom et votre nom.");
+    }
+    throw new Error(`Chariow ${init.method ?? "GET"} ${path} → ${res.status} : ${text}`);
+  }
   return (await res.json()) as T;
 }
 
