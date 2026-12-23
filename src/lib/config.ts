@@ -8,7 +8,7 @@ function env(name: string): string | undefined {
 }
 
 export const config = {
-  siteUrl: (env("NEXT_PUBLIC_SITE_URL") ?? "http://localhost:3000").replace(/\/$/, ""),
+  siteUrl: (env("NEXT_PUBLIC_SITE_URL") ?? env("URL") ?? "http://localhost:3000").replace(/\/$/, ""),
 
   supabase: {
     url: env("NEXT_PUBLIC_SUPABASE_URL"),
