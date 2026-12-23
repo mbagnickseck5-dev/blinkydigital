@@ -19,10 +19,26 @@ Garanties :
 
 ## Choisir le prestataire par marché
 `/admin/prix` → champ **Prestataire de paiement** de chaque marché (ou « Par défaut » = variable `PAYMENT_PROVIDER`).
-Exemple : tous les marchés → SasPay (par défaut), ou Europe → Stripe.
+Exemple : tous les marchés → Chariow (par défaut), ou Europe → Stripe.
 Si un marché n'a pas de prestataire configuré qui accepte sa devise, le site affiche « paiement pas encore disponible » pour ce marché (et l'admin le signale).
 
-## SasPay — prestataire retenu, prêt à l'emploi
+## Chariow — prestataire retenu, prêt à l'emploi
+Le site utilise l'API officielle Chariow (`https://api.chariow.com/v1`, doc : https://chariow.dev).
+
+1. Sur Chariow, créez le produit **DIGITAL CASH 2027** (ebook, 5 000 FCFA, PDF joint) et publiez-le. Notez son identifiant public ou son slug → `CHARIOW_PRODUCT_ID`.
+2. **Clé API** avec les droits `checkout.write` et `sales.read` → `CHARIOW_API_KEY` (secret, uniquement dans Netlify).
+3. **Automatisation → Pulses → Ajouter un Pulse** : URL `https://blinky.digital/api/webhooks/chariow`, événements `successful.sale`, `failed.sale`, `abandoned.sale`, produit DIGITAL CASH 2027. Copiez le secret de signature (`whsec_…`) → `CHARIOW_PULSE_SECRET`.
+4. `PAYMENT_PROVIDER=chariow`, `PAYMENT_MODE=live`, puis redéploiement.
+
+Fonctionnement :
+- À la commande, le serveur appelle `POST /checkout` avec le produit, le nom, l'email, le téléphone (exigé par Chariow), la devise du marché et l'id de commande dans `custom_metadata.order_id`. Le client est envoyé sur la page de paiement Chariow, puis revient sur `/merci`.
+- **Confirmation** : le Pulse est refusé si sa signature (`x-chariow-signature`, HMAC-SHA256 du corps brut) est fausse. Ensuite le serveur relit la vente (`GET /sales/{id}`) et ne livre que si elle est `completed` (ou `settled`) pour le bon produit. La page `/merci` fait la même vérification si le Pulse tarde.
+- **Prix** : c'est le prix du produit Chariow qui est encaissé. Gardez-le identique au prix affiché dans `/admin/prix`. Pour des prix différents par marché (99 DH, 9,90 €), créez des variantes de prix sur Chariow et indiquez-les dans `CHARIOW_PRICE_VARIANTS` (`SN:pv_…,MA:pv_…,EU:pv_…`). Le montant réellement payé, lu sur Chariow, est celui enregistré dans la commande et les statistiques.
+- **Codes promo** : le code saisi est transmis à Chariow. Créez le même code dans `/admin/promos` **et** sur Chariow.
+- Si l'email a déjà acheté le produit, Chariow refuse la commande et le client voit un message l'invitant à retrouver son email de confirmation.
+- Chariow envoie aussi son propre email d'accès au produit ; le site envoie en plus son lien sécurisé.
+
+## SasPay — alternative, prête à l'emploi
 Le site utilise l'API officielle SasPay (`https://api.saspay.me/api/v1`, doc : https://docs.saspay.me).
 
 1. Tableau de bord SasPay → **Développeur → Clés API** : créez une clé. Commencez par une clé **sandbox** `sk_test_…` (le site bascule alors tout seul sur `https://sandbox-api.saspay.me`), puis une clé **live** `sk_live_…` pour vendre.

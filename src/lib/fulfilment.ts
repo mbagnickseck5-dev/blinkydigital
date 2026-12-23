@@ -3,6 +3,7 @@ import "server-only";
 import { config } from "@/lib/config";
 import { sendMetaPurchase } from "@/lib/capi";
 import { downloadEmail, sendEmail } from "@/lib/email";
+import { getProvider } from "@/lib/payments";
 import type { PaymentEvent } from "@/lib/payments/types";
 import {
   findOrderBySession,
@@ -40,6 +41,13 @@ export async function processPaymentEvent(providerId: string, evt: PaymentEvent)
   if (evt.kind === "failed") {
     if (fresh) await transitionToFailed(order.id);
     return { status: "failed", order };
+  }
+
+  // Prix fixé chez le prestataire (ex. Chariow) : on enregistre le montant réellement payé, lu sur son API.
+  if (getProvider(providerId)?.pricedByProvider && evt.amountMinor !== null && evt.currency !== null && order.status !== "paid") {
+    if (evt.amountMinor !== order.amount_minor || evt.currency.toUpperCase() !== order.currency) {
+      order = await updateOrder(order.id, { amount_minor: evt.amountMinor, currency: evt.currency.toUpperCase() });
+    }
   }
 
   // Le montant et la devise payés doivent correspondre à la commande.

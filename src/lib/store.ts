@@ -21,6 +21,7 @@ export type Order = {
   promo_code: string | null;
   customer_name: string;
   customer_email: string;
+  customer_phone: string | null;
   provider: string;
   provider_session_id: string | null;
   provider_ref: string | null;

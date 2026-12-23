@@ -3,6 +3,7 @@ import { z } from "zod";
 import { config, isSupabaseConfigured } from "@/lib/config";
 import { PRODUCT } from "@/lib/catalog";
 import { providerForMarket } from "@/lib/payments";
+import { CheckoutRefusedError } from "@/lib/payments/types";
 import { normalizePromo, PromoError, quote } from "@/lib/pricing";
 import { getMarket, getPromo, insertOrder, updateOrder } from "@/lib/store";
 import { newToken, sha256 } from "@/lib/tokens";
@@ -13,6 +14,13 @@ const Body = z.object({
   market: str(8),
   name: str(80).min(2, "Indiquez votre nom."),
   email: z.string().trim().toLowerCase().email("Adresse email invalide.").max(160),
+  phone: z
+    .object({
+      country: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/, "Pays invalide."),
+      number: z.string().trim().max(30),
+    })
+    .optional()
+    .nullable(),
   promo: str(32).optional().nullable(),
   website: z.string().max(0).optional(), // champ piège anti-robots (doit rester vide)
   utm: z.record(z.string(), str(200)).optional(),
@@ -22,6 +30,20 @@ const Body = z.object({
   url: str(500).optional().nullable(),
   consent: z.enum(["granted", "denied"]).optional(),
 });
+
+/** Indicatifs des pays proposés : retirés s'ils ont été saisis avec le numéro. */
+const DIAL: Record<string, string> = {
+  SN: "221", CI: "225", ML: "223", BF: "226", GN: "224", NE: "227", TG: "228", BJ: "229", CM: "237",
+  GA: "241", CG: "242", CD: "243", MR: "222", MA: "212", DZ: "213", TN: "216",
+  FR: "33", BE: "32", CH: "41", LU: "352", CA: "1", US: "1", ES: "34", IT: "39", DE: "49", GB: "44",
+};
+
+function nationalNumber(digits: string, country: string): string {
+  let d = digits.replace(/^00/, "");
+  const dial = DIAL[country];
+  if (dial && d.startsWith(dial) && d.length - dial.length >= 6) d = d.slice(dial.length);
+  return d;
+}
 
 function fail(message: string, status = 400) {
   return NextResponse.json({ error: message }, { status });
@@ -33,6 +55,10 @@ export async function POST(req: NextRequest) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Formulaire invalide.");
   const b = parsed.data;
+
+  const phoneDigits = b.phone ? b.phone.number.replace(/\D/g, "") : "";
+  if (b.phone && (phoneDigits.length < 6 || phoneDigits.length > 15)) return fail("Numéro de téléphone invalide.");
+  const phone = b.phone && phoneDigits ? { country: b.phone.country, number: nationalNumber(phoneDigits, b.phone.country) } : null;
 
   const market = await getMarket(b.market);
   if (!market) return fail("Marché indisponible.");
@@ -61,6 +87,7 @@ export async function POST(req: NextRequest) {
     is_test: provider.id === "test",
     customer_name: b.name,
     customer_email: b.email,
+    customer_phone: phone ? `${phone.country} ${phone.number}` : null,
     provider: provider.id,
     access_key_hash: sha256(accessKey),
     utm,
@@ -82,6 +109,7 @@ export async function POST(req: NextRequest) {
       successUrl: back,
       cancelUrl: `${back}&annule=1`,
       productName: `${PRODUCT.name} — Ebook PDF`,
+      phone,
     });
     if (session.sessionId) await updateOrder(order.id, { provider_session_id: session.sessionId });
     return NextResponse.json({
@@ -93,8 +121,9 @@ export async function POST(req: NextRequest) {
       currency: q.currency,
     });
   } catch (e) {
-    console.error("Création de session de paiement", e);
     await updateOrder(order.id, { status: "failed" });
+    if (e instanceof CheckoutRefusedError) return fail(e.message, 409);
+    console.error("Création de session de paiement", e);
     return fail("Le prestataire de paiement ne répond pas. Réessayez dans un instant.", 502);
   }
 }

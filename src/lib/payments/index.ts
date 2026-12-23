@@ -1,5 +1,6 @@
 import { config } from "@/lib/config";
 import type { Market } from "@/lib/catalog";
+import { chariowProvider } from "./chariow";
 import { customProvider } from "./custom";
 import { saspayProvider } from "./saspay";
 import { stripeProvider } from "./stripe";
@@ -9,6 +10,7 @@ import { waveProvider } from "./wave";
 
 export const PROVIDERS: Record<string, PaymentProvider> = {
   test: testProvider,
+  chariow: chariowProvider,
   saspay: saspayProvider,
   wave: waveProvider,
   stripe: stripeProvider,

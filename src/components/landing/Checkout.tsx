@@ -14,10 +14,24 @@ const INCLUDED = [
   "Planificateur, checklist de lancement et plan de 30 jours",
 ];
 
+const COUNTRIES: [string, string][] = [
+  ["SN", "Sénégal +221"], ["CI", "Côte d'Ivoire +225"], ["ML", "Mali +223"], ["BF", "Burkina Faso +226"],
+  ["GN", "Guinée +224"], ["NE", "Niger +227"], ["TG", "Togo +228"], ["BJ", "Bénin +229"], ["CM", "Cameroun +237"],
+  ["GA", "Gabon +241"], ["CG", "Congo +242"], ["CD", "RD Congo +243"], ["MR", "Mauritanie +222"],
+  ["MA", "Maroc +212"], ["DZ", "Algérie +213"], ["TN", "Tunisie +216"],
+  ["FR", "France +33"], ["BE", "Belgique +32"], ["CH", "Suisse +41"], ["LU", "Luxembourg +352"],
+  ["ES", "Espagne +34"], ["IT", "Italie +39"], ["DE", "Allemagne +49"], ["GB", "Royaume-Uni +44"],
+  ["CA", "Canada +1"], ["US", "États-Unis +1"],
+];
+const MARKET_COUNTRY: Record<string, string> = { SN: "SN", MA: "MA", EU: "FR" };
+
 export function Checkout({ storeReady, testMode }: { storeReady: boolean; testMode: boolean }) {
   const { markets, market, setCode } = useMarket();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [country, setCountry] = useState<string | null>(null);
+  const phoneCountry = country ?? MARKET_COUNTRY[market.code] ?? "SN";
   const [showPromo, setShowPromo] = useState(false);
   const [promo, setPromo] = useState("");
   const [promoInfo, setPromoInfo] = useState<{ amount: string; discount: string } | null>(null);
@@ -48,7 +62,7 @@ export function Checkout({ storeReady, testMode }: { storeReady: boolean; testMo
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ market: market.code, name, email, promo: promoInfo ? promo : null, website: honeypot, ...readAttribution() }),
+        body: JSON.stringify({ market: market.code, name, email, phone: { country: phoneCountry, number: phone }, promo: promoInfo ? promo : null, website: honeypot, ...readAttribution() }),
       });
       const j = await res.json();
       if (!res.ok) throw new Error(j.error ?? "Une erreur est survenue.");
@@ -146,6 +160,32 @@ export function Checkout({ storeReady, testMode }: { storeReady: boolean; testMo
           className="mt-1.5 w-full rounded-xl border border-navy/15 bg-white px-4 py-3 text-base outline-none ring-violet/40 focus:border-violet focus:ring-4"
           placeholder="vous@exemple.com"
         />
+        <label className="mt-4 block text-sm font-semibold" htmlFor="phone">Téléphone (WhatsApp de préférence)</label>
+        <div className="mt-1.5 flex gap-2">
+          <select
+            aria-label="Pays"
+            value={phoneCountry}
+            onChange={(e) => setCountry(e.target.value)}
+            className="w-[42%] min-w-0 rounded-xl border border-navy/15 bg-white px-2 py-3 text-sm outline-none ring-violet/40 focus:border-violet focus:ring-4"
+          >
+            {COUNTRIES.map(([c, l]) => (
+              <option key={c} value={c}>{l}</option>
+            ))}
+          </select>
+          <input
+            id="phone"
+            type="tel"
+            required
+            minLength={6}
+            maxLength={20}
+            autoComplete="tel-national"
+            inputMode="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            className="w-full min-w-0 rounded-xl border border-navy/15 bg-white px-4 py-3 text-base outline-none ring-violet/40 focus:border-violet focus:ring-4"
+            placeholder="77 123 45 67"
+          />
+        </div>
         <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
 
         {!showPromo ? (

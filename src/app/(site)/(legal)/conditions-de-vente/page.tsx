@@ -25,7 +25,7 @@ export default function Page() {
       <h2>3. Commande et paiement</h2>
       <p>
         Le client choisit son marché, renseigne son nom et son adresse email, puis paie sur la page sécurisée du prestataire de
-        paiement SasPay. Le Vendeur n&apos;a jamais accès aux données bancaires ou de mobile money du
+        paiement Chariow. Le Vendeur n&apos;a jamais accès aux données bancaires ou de mobile money du
         client. La commande est validée à la réception de la confirmation du paiement par le prestataire.
       </p>
       <h2>4. Livraison</h2>

@@ -22,6 +22,21 @@ export const config = {
   /** Prestataire par défaut quand un marché indique "default". */
   defaultProvider: env("PAYMENT_PROVIDER") ?? "test",
 
+  chariow: {
+    apiKey: env("CHARIOW_API_KEY"),
+    /** Secret de signature du Pulse (whsec_...). */
+    pulseSecret: env("CHARIOW_PULSE_SECRET"),
+    /** Identifiant public (ou slug) du produit sur Chariow. */
+    productId: env("CHARIOW_PRODUCT_ID"),
+    /** Facultatif : variantes de prix par marché, ex. "SN:pv_x,MA:pv_y,EU:pv_z". */
+    priceVariants: Object.fromEntries(
+      (env("CHARIOW_PRICE_VARIANTS") ?? "")
+        .split(",")
+        .map((p) => p.split(":").map((x) => x.trim()))
+        .filter((p) => p.length === 2 && p[0] && p[1]),
+    ) as Record<string, string>,
+    baseUrl: env("CHARIOW_BASE_URL") ?? "https://api.chariow.com/v1",
+  },
   saspay: {
     secretKey: env("SASPAY_SECRET_KEY"),
     webhookSecret: env("SASPAY_WEBHOOK_SECRET"),
