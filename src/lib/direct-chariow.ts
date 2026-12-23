@@ -15,7 +15,7 @@ export function directKey(saleId: string): string {
 }
 
 export function checkDirectKey(saleId: string, key: string): boolean {
-  return /^sal_[A-Za-z0-9_-]+$/.test(saleId) && safeEqual(directKey(saleId), key);
+  return /^[A-Za-z0-9_-]{6,64}$/.test(saleId) && safeEqual(directKey(saleId), key);
 }
 
 export async function createDirectCheckout(input: {
