@@ -15,6 +15,8 @@ export type CheckoutResult = {
   url: string;
   /** Identifiant de session chez le prestataire (stocké pour relier le webhook). */
   sessionId: string | null;
+  /** true si la page de paiement peut s'afficher dans une fenêtre (iframe) sur notre site. */
+  embeddable?: boolean;
 };
 
 export type PaymentEvent = {

@@ -95,6 +95,16 @@ export function saleToEvent(s: ChariowSale, source: string, orderId: string | nu
   };
 }
 
+/** Origine canonique du site (https, sans chemin) autorisée à intégrer le paiement. */
+function embedOrigin(): string | null {
+  try {
+    const u = new URL(config.siteUrl);
+    return u.protocol === "https:" ? u.origin.toLowerCase() : null;
+  } catch {
+    return null;
+  }
+}
+
 async function getSale(id: string): Promise<ChariowSale> {
   const r = await api<{ data: ChariowSale }>(`/sales/${encodeURIComponent(id)}`);
   return r.data;
@@ -121,6 +131,8 @@ export const chariowProvider: PaymentProvider = {
         ...(variant ? { price_variant_id: variant } : {}),
         ...(order.promo_code ? { discount_code: order.promo_code } : {}),
         redirect_url: successUrl,
+        // Autorise l'affichage de la page de paiement dans une fenêtre sur notre site.
+        ...(embedOrigin() ? { embed_origins: [embedOrigin()] } : {}),
         custom_metadata: { order_id: order.id, market: order.market },
         ...(order.tracking?.ip ? { customer_ip: order.tracking.ip } : {}),
       }),
@@ -133,7 +145,7 @@ export const chariowProvider: PaymentProvider = {
     }
     const url = d.payment?.checkout_url;
     if (!url) throw new Error(`Chariow n'a pas renvoyé de checkout_url (étape ${d.step})`);
-    return { url, sessionId: d.purchase?.id ?? null };
+    return { url, sessionId: d.purchase?.id ?? null, embeddable: Boolean(embedOrigin()) };
   },
 
   async parseWebhook(rawBody, headers) {

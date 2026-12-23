@@ -19,8 +19,15 @@ export function OrderStatus() {
   const [notFound, setNotFound] = useState(false);
   const [tries, setTries] = useState(0);
 
+  // Si le prestataire renvoie ici à l'intérieur de la fenêtre de paiement, on affiche la page en plein écran.
   useEffect(() => {
-    if (!id || !key) return;
+    try {
+      if (window.top && window.top !== window.self) window.top.location.href = window.location.href;
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    if (!id || !key) return;
     let stop = false;
     let n = 0;
     const tick = async () => {
@@ -51,7 +58,7 @@ export function OrderStatus() {
     track("Purchase", { value, currency: data.currency, eventId: id });
   }, [data, id]);
 
-  if (!id || !key || notFound) {
+  if (!id || !key || notFound) {
     return (
       <Card icon="x" tone="error" title="Commande introuvable">
         Ce lien ne correspond à aucune commande. Si vous avez payé, vérifiez l&apos;email reçu ou contactez-nous avec l&apos;adresse utilisée.

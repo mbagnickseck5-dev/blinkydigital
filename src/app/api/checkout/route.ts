@@ -117,6 +117,7 @@ export async function POST(req: NextRequest) {
       accessKey,
       checkoutUrl: session.url,
       test: provider.id === "test",
+      embed: session.embeddable === true,
       value: q.amount_minor,
       currency: q.currency,
     });

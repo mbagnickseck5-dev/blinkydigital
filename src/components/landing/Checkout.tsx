@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { readAttribution, track } from "@/lib/track";
 import { useMarket } from "./MarketContext";
@@ -38,6 +39,36 @@ export function Checkout({ storeReady, testMode }: { storeReady: boolean; testMo
   const [promoError, setPromoError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [pay, setPay] = useState<{ url: string; id: string; key: string } | null>(null);
+  const router = useRouter();
+
+  // Paiement affiché dans une fenêtre sur le site : on suit l'état de la commande côté serveur
+  // (vérifié auprès du prestataire) et on passe à la page de confirmation dès qu'il est payé.
+  useEffect(() => {
+    if (!pay) return;
+    let stop = false;
+    const tick = async () => {
+      try {
+        const res = await fetch(`/api/commandes/${pay.id}?cle=${encodeURIComponent(pay.key)}`, { cache: "no-store" });
+        const j = res.ok ? await res.json() : null;
+        if (!stop && j?.status === "paid") {
+          router.push(`/merci?commande=${pay.id}&cle=${encodeURIComponent(pay.key)}`);
+          return;
+        }
+      } catch {}
+      if (!stop) setTimeout(tick, 4000);
+    };
+    const t = setTimeout(tick, 4000);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setPay(null);
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      stop = true;
+      clearTimeout(t);
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [pay, router]);
 
   async function applyPromo() {
     setPromoError(null);
@@ -68,8 +99,14 @@ export function Checkout({ storeReady, testMode }: { storeReady: boolean; testMo
       if (!res.ok) throw new Error(j.error ?? "Une erreur est survenue.");
       track("InitiateCheckout", { value: market.value, currency: market.currency, eventId: `ic-${j.orderId}` });
       sessionStorage.setItem("dc_last_order", JSON.stringify({ id: j.orderId, key: j.accessKey }));
-      // Petite attente pour laisser partir l'événement avant de quitter la page.
-      setTimeout(() => window.location.assign(j.checkoutUrl), 250);
+      if (j.embed) {
+        // Le client reste sur le site : la page de paiement s'ouvre dans une fenêtre.
+        setPay({ url: j.checkoutUrl, id: j.orderId, key: j.accessKey });
+        setLoading(false);
+      } else {
+        // Petite attente pour laisser partir l'événement avant de quitter la page.
+        setTimeout(() => window.location.assign(j.checkoutUrl), 250);
+      }
     } catch (err) {
       setError((err as Error).message);
       setLoading(false);
@@ -84,6 +121,28 @@ export function Checkout({ storeReady, testMode }: { storeReady: boolean; testMo
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
+      {pay && (
+        <div className="fixed inset-0 z-[100] flex items-end justify-center bg-navy-950/80 backdrop-blur-sm sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label="Paiement sécurisé">
+          <div className="flex h-[94dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl bg-white text-navy shadow-2xl sm:h-[88dvh] sm:rounded-3xl">
+            <div className="flex items-center justify-between gap-3 border-b border-navy/10 px-5 py-3">
+              <p className="flex items-center gap-2 text-sm font-semibold">
+                <Icon name="lock" className="h-4 w-4 text-violet" />
+                Paiement sécurisé · {market.price}
+              </p>
+              <button type="button" onClick={() => setPay(null)} className="rounded-full px-3 py-1 text-sm font-semibold text-navy/60 hover:bg-navy/5" aria-label="Fermer">
+                Fermer ✕
+              </button>
+            </div>
+            <iframe src={pay.url} title="Paiement sécurisé" className="w-full flex-1 border-0" allow="payment *; clipboard-write" />
+            <p className="border-t border-navy/10 px-5 py-2.5 text-center text-xs text-navy/60">
+              Une fois le paiement validé, vous êtes redirigé automatiquement.{" "}
+              <a href={pay.url} target="_blank" rel="noopener" className="font-semibold text-violet underline">
+                Ouvrir le paiement dans un nouvel onglet
+              </a>
+            </p>
+          </div>
+        </div>
+      )}
       <div className="rounded-3xl border border-white/10 bg-gradient-to-b from-navy-800/80 to-navy-900 p-6 sm:p-8">
         <p className="text-sm font-semibold uppercase tracking-widest text-mint">Prix de lancement</p>
         <div className="mt-5" role="radiogroup" aria-label="Choisissez votre marché">
