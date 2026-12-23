@@ -7,7 +7,7 @@ import { SiteHeader } from "@/components/landing/SiteHeader";
 import { StickyCta } from "@/components/landing/StickyCta";
 import { ViewContent } from "@/components/landing/ViewContent";
 import { BONUSES, CHAPTER_STRUCTURE, CHAPTERS, FAQ, PREVIEWS, PRODUCT } from "@/lib/catalog";
-import { config, isSupabaseConfigured } from "@/lib/config";
+import { config, isDirectChariow, isSupabaseConfigured } from "@/lib/config";
 import { formatPrice, toMajor } from "@/lib/money";
 import { listMarkets } from "@/lib/store";
 
@@ -37,7 +37,7 @@ export default async function Home() {
     flag: m.flag,
     currency: m.currency,
     price: formatPrice(m.amount_minor, m.currency),
-    compareAt: m.compare_at_minor ? formatPrice(m.compare_at_minor, m.currency) : null,
+    compareAt: m.compare_at_minor ? formatPrice(m.compare_at_minor, m.currency) : null,
     value: toMajor(m.amount_minor, m.currency),
   }));
 
@@ -227,7 +227,7 @@ export default async function Home() {
               <p className="mt-4 text-white/70">Choisissez votre marché, indiquez votre email, puis réglez sur la page sécurisée de notre prestataire.</p>
             </div>
             <div className="mt-12">
-              <Checkout storeReady={isSupabaseConfigured()} testMode={config.paymentMode === "test"} />
+              <Checkout storeReady={isSupabaseConfigured() || isDirectChariow()} promos={isSupabaseConfigured()} testMode={config.paymentMode === "test"} />
             </div>
           </div>
         </section>

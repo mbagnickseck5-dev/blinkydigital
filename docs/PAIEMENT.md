@@ -23,6 +23,13 @@ Exemple : tous les marchés → Chariow (par défaut), ou Europe → Stripe.
 Si un marché n'a pas de prestataire configuré qui accepte sa devise, le site affiche « paiement pas encore disponible » pour ce marché (et l'admin le signale).
 
 ## Chariow — prestataire retenu, prêt à l'emploi
+
+**Démarrage rapide (sans base de données)** : avec seulement `CHARIOW_API_KEY` dans Netlify, le site vend déjà.
+Le paiement Chariow s'ouvre dans une fenêtre sur le site, la vente est vérifiée sur l'API Chariow, puis la page `/merci`
+affiche la confirmation (et le lien de téléchargement Chariow s'il est fourni). Chariow envoie le PDF par email et garde
+l'historique des ventes dans son tableau de bord. Les codes promo du site, l'admin et le lien de téléchargement du site
+demandent Supabase (étapes ci-dessous) ; ils s'activent dès que Supabase est configuré.
+
 Le site utilise l'API officielle Chariow (`https://api.chariow.com/v1`, doc : https://chariow.dev).
 
 1. Sur Chariow, créez le produit **DIGITAL CASH 2027** (ebook, 5 000 FCFA, PDF joint) et publiez-le. Son identifiant est `prd_4xhavape` (déjà réglé par défaut ; `CHARIOW_PRODUCT_ID` permet de le changer).

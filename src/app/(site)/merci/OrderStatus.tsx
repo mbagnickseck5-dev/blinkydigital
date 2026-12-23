@@ -6,14 +6,23 @@ import { useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { track } from "@/lib/track";
 
-type Status = { status: "pending" | "paid" | "failed" | "cancelled" | "refunded"; test: boolean; value: number; currency: string; emailSent: boolean; email: string };
+type Status = { direct?: boolean; downloadUrl?: string | null; status: "pending" | "paid" | "failed" | "cancelled" | "refunded"; test: boolean; value: number; currency: string; emailSent: boolean; email: string };
 
 const EXP: Record<string, number> = { XOF: 0, XAF: 0 };
 
 export function OrderStatus() {
   const sp = useSearchParams();
-  const id = sp.get("commande") ?? "";
-  const key = sp.get("cle") ?? "";
+  // Sans paramètres (retour de Chariow), on reprend la dernière commande de ce navigateur.
+  const [last] = useState<{ id?: string; key?: string }>(() => {
+    if (typeof window === "undefined" || sp.get("commande")) return {};
+    try {
+      return JSON.parse(localStorage.getItem("dc_last_order") ?? "{}");
+    } catch {
+      return {};
+    }
+  });
+  const id = sp.get("commande") ?? last.id ?? "";
+  const key = sp.get("cle") ?? last.key ?? "";
   const cancelled = sp.get("annule") === "1";
   const [data, setData] = useState<Status | null>(null);
   const [notFound, setNotFound] = useState(false);
@@ -39,7 +48,7 @@ export function OrderStatus() {
       n += 1;
       setTries(n);
       // Le webhook du prestataire peut arriver quelques secondes après le retour du client.
-      if (j.status === "pending" && n < 60) setTimeout(tick, n < 10 ? 2000 : 5000);
+      if (j.status === "pending" && n < 60) setTimeout(tick, n < 10 ? 2000 : 5000);
     };
     tick();
     return () => {
@@ -50,11 +59,11 @@ export function OrderStatus() {
   // Purchase navigateur : seulement quand le SERVEUR confirme le paiement, jamais en mode test,
   // et une seule fois par commande. eventId = id de commande (dédoublonnage avec la Conversions API).
   useEffect(() => {
-    if (data?.status !== "paid" || data.test) return;
+    if (data?.status !== "paid" || data.test) return;
     const flag = `dc_purchase_${id}`;
     if (localStorage.getItem(flag)) return;
     localStorage.setItem(flag, "1");
-    const value = data.value / 10 ** (EXP[data.currency] ?? 2);
+    const value = data.value / 10 ** (EXP[data.currency] ?? 2);
     track("Purchase", { value, currency: data.currency, eventId: id });
   }, [data, id]);
 
@@ -72,22 +81,27 @@ export function OrderStatus() {
       <Card icon="check" tone="ok" title="Paiement confirmé, merci !">
         {data.test && <TestBadge />}
         <p>Votre ebook DIGITAL CASH 2027 est prêt.</p>
+        {(!data.direct || data.downloadUrl) && (
         <a
-          href={`/api/telecharger?commande=${id}&cle=${encodeURIComponent(key)}`}
+          href={data.direct ? data.downloadUrl! : `/api/telecharger?commande=${id}&cle=${encodeURIComponent(key)}`}
+          {...(data.direct ? { target: "_blank", rel: "noopener" } : {})}
           className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-violet px-7 py-4 text-lg font-bold text-white shadow-xl shadow-violet/30 hover:bg-violet-400"
         >
           <Icon name="download" /> Télécharger mon ebook
         </a>
+        )}
         <p className="mt-5 text-sm text-white/60">
-          {data.emailSent
-            ? `Un lien de téléchargement a aussi été envoyé à ${data.email} (pensez à vérifier vos spams).`
+          {data.direct
+            ? `Votre accès à l'ebook a été envoyé${data.email ? ` à ${data.email}` : " par email"} (pensez à vérifier vos spams).`
+            : data.emailSent
+            ? `Un lien de téléchargement a aussi été envoyé à ${data.email} (pensez à vérifier vos spams).`
             : `Un email de confirmation va être envoyé à ${data.email}.`}
         </p>
       </Card>
     );
   }
 
-  if (data.status === "pending" && !cancelled) {
+  if (data.status === "pending" && !cancelled) {
     return (
       <Card icon="shield" title="Paiement en cours de vérification">
         {data.test && <TestBadge />}
@@ -105,7 +119,7 @@ export function OrderStatus() {
   }
 
   return (
-    <Card icon="x" tone="error" title={cancelled ? "Paiement non finalisé" : "Le paiement n'a pas abouti"}>
+    <Card icon="x" tone="error" title={cancelled ? "Paiement non finalisé" : "Le paiement n'a pas abouti"}>
       {data.test && <TestBadge />}
       <p>Aucun montant n&apos;a été confirmé pour cette commande. Vous pouvez réessayer.</p>
       <Link href="/#commander" className="mt-6 inline-flex rounded-2xl bg-violet px-7 py-4 font-bold text-white">
@@ -124,7 +138,7 @@ function TestBadge() {
 }
 
 function Card({ icon, title, children, tone }: { icon: string; title: string; children: React.ReactNode; tone?: "ok" | "error" }) {
-  const color = tone === "ok" ? "bg-mint/15 text-mint" : tone === "error" ? "bg-red-500/15 text-red-300" : "bg-violet/20 text-violet-400";
+  const color = tone === "ok" ? "bg-mint/15 text-mint" : tone === "error" ? "bg-red-500/15 text-red-300" : "bg-violet/20 text-violet-400";
   return (
     <div className="rounded-3xl border border-white/10 bg-navy-900 p-8 text-center">
       <span className={`mx-auto grid h-14 w-14 place-items-center rounded-full ${color}`}>

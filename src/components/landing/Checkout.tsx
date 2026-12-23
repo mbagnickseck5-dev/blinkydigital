@@ -26,7 +26,7 @@ const COUNTRIES: [string, string][] = [
 ];
 const MARKET_COUNTRY: Record<string, string> = { SN: "SN", MA: "MA", EU: "FR" };
 
-export function Checkout({ storeReady, testMode }: { storeReady: boolean; testMode: boolean }) {
+export function Checkout({ storeReady, testMode, promos }: { storeReady: boolean; testMode: boolean; promos: boolean }) {
   const { markets, market, setCode } = useMarket();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -98,7 +98,7 @@ export function Checkout({ storeReady, testMode }: { storeReady: boolean; testMo
       const j = await res.json();
       if (!res.ok) throw new Error(j.error ?? "Une erreur est survenue.");
       track("InitiateCheckout", { value: market.value, currency: market.currency, eventId: `ic-${j.orderId}` });
-      sessionStorage.setItem("dc_last_order", JSON.stringify({ id: j.orderId, key: j.accessKey }));
+      localStorage.setItem("dc_last_order", JSON.stringify({ id: j.orderId, key: j.accessKey }));
       if (j.embed) {
         // Le client reste sur le site : la page de paiement s'ouvre dans une fenêtre.
         setPay({ url: j.checkoutUrl, id: j.orderId, key: j.accessKey });
@@ -247,7 +247,7 @@ export function Checkout({ storeReady, testMode }: { storeReady: boolean; testMo
         </div>
         <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
 
-        {!showPromo ? (
+        {!promos ? null : !showPromo ? (
           <button type="button" onClick={() => setShowPromo(true)} className="mt-4 text-sm font-semibold text-violet hover:underline">
             J&apos;ai un code promo
           </button>

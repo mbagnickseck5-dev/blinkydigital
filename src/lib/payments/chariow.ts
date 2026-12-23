@@ -24,6 +24,8 @@ export type ChariowSale = {
   amount?: Money | null;
   product?: { id?: string; slug?: string } | null;
   payment?: { transaction_id?: string | null } | null;
+  download?: string | { url?: string | null } | null;
+  customer?: { email?: string | null } | null;
   custom_metadata?: Record<string, unknown> | null;
 };
 
@@ -105,7 +107,7 @@ function embedOrigin(): string | null {
   }
 }
 
-async function getSale(id: string): Promise<ChariowSale> {
+export async function getSale(id: string): Promise<ChariowSale> {
   const r = await api<{ data: ChariowSale }>(`/sales/${encodeURIComponent(id)}`);
   return r.data;
 }
@@ -115,7 +117,7 @@ export const chariowProvider: PaymentProvider = {
   label: "Chariow",
   currencies: null,
   pricedByProvider: true,
-  isConfigured: () => Boolean(config.chariow.apiKey && config.chariow.productId && config.chariow.pulseSecret),
+  isConfigured: () => Boolean(config.chariow.apiKey && config.chariow.productId),
 
   async createCheckout({ order, successUrl, phone }) {
     if (!phone?.number || !phone.country) throw new CheckoutRefusedError("Indiquez votre numéro de téléphone.");
@@ -149,7 +151,8 @@ export const chariowProvider: PaymentProvider = {
   },
 
   async parseWebhook(rawBody, headers) {
-    if (!verifyPulseSignature(rawBody, headers.get("x-chariow-signature"), config.chariow.pulseSecret ?? "")) {
+    const secret = config.chariow.pulseSecret;
+    if (!secret || !verifyPulseSignature(rawBody, headers.get("x-chariow-signature"), secret)) {
       throw new WebhookSignatureError("Signature Chariow invalide");
     }
     const body = JSON.parse(rawBody) as { event?: string; sale?: ChariowSale; data?: { sale?: ChariowSale } };

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { config, isSupabaseConfigured } from "@/lib/config";
+import { config, isDirectChariow, isSupabaseConfigured } from "@/lib/config";
+import { createDirectCheckout } from "@/lib/direct-chariow";
 import { PRODUCT } from "@/lib/catalog";
 import { providerForMarket } from "@/lib/payments";
 import { CheckoutRefusedError } from "@/lib/payments/types";
@@ -50,7 +51,7 @@ function fail(message: string, status = 400) {
 }
 
 export async function POST(req: NextRequest) {
-  if (!isSupabaseConfigured()) return fail("La boutique n'est pas encore configurée. Réessayez bientôt.", 503);
+  if (!isSupabaseConfigured() && !isDirectChariow()) return fail("La boutique n'est pas encore configurée. Réessayez bientôt.", 503);
 
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Formulaire invalide.");
@@ -62,6 +63,33 @@ export async function POST(req: NextRequest) {
 
   const market = await getMarket(b.market);
   if (!market) return fail("Marché indisponible.");
+
+  if (!isSupabaseConfigured()) {
+    // Vente directe Chariow : rien n'est stocké chez nous, Chariow enregistre la vente et livre le PDF.
+    if (!phone) return fail("Indiquez votre numéro de téléphone.");
+    try {
+      const d = await createDirectCheckout({
+        market,
+        name: b.name,
+        email: b.email,
+        phone,
+        ip: (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim(),
+      });
+      return NextResponse.json({
+        orderId: d.saleId,
+        accessKey: d.key,
+        checkoutUrl: d.url,
+        test: false,
+        embed: d.embeddable,
+        value: market.amount_minor,
+        currency: market.currency,
+      });
+    } catch (e) {
+      if (e instanceof CheckoutRefusedError) return fail(e.message, 409);
+      console.error("Chariow (vente directe)", e);
+      return fail("Le prestataire de paiement ne répond pas. Réessayez dans un instant.", 502);
+    }
+  }
 
   const provider = providerForMarket(market);
   if (!provider) return fail("Le paiement n'est pas encore disponible pour ce marché. Contactez-nous.", 503);

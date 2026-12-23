@@ -18,9 +18,10 @@ export const config = {
   },
 
   /** "test" : aucun paiement réel, page de test clairement identifiée. "live" : vrais prestataires. */
-  paymentMode: (env("PAYMENT_MODE") === "live" ? "live" : "test") as "test" | "live",
+  /** "live" par défaut ; "test" uniquement si PAYMENT_MODE=test est défini explicitement. */
+  paymentMode: (env("PAYMENT_MODE") === "test" ? "test" : "live") as "test" | "live",
   /** Prestataire par défaut quand un marché indique "default". */
-  defaultProvider: env("PAYMENT_PROVIDER") ?? "test",
+  defaultProvider: env("PAYMENT_PROVIDER") ?? "chariow",
 
   chariow: {
     apiKey: env("CHARIOW_API_KEY"),
@@ -84,6 +85,14 @@ export const config = {
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean),
 };
+
+/**
+ * Vente directe Chariow : sans base Supabase, le site crée le paiement Chariow et vérifie la
+ * vente sur l'API Chariow ; Chariow livre le PDF et garde l'historique des ventes.
+ */
+export function isDirectChariow(): boolean {
+  return !isSupabaseConfigured() && config.paymentMode === "live" && Boolean(config.chariow.apiKey && config.chariow.productId);
+}
 
 export function isSupabaseConfigured(): boolean {
   return Boolean(config.supabase.url && config.supabase.serviceRoleKey);
