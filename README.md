@@ -11,7 +11,7 @@ Landing page de vente + paiement + livraison sécurisée + administration pour l
 |---|---|
 | Landing page (hero + mockup 3D, programme réel des 15 chapitres, 8 pages d'aperçu agrandissables, bonus, sélecteur de marché, FAQ, bouton d'achat fixe sur mobile) | `src/app/(site)/page.tsx` |
 | Commande : marché → nom + email → page de paiement du prestataire | `src/components/landing/Checkout.tsx`, `src/app/api/checkout` |
-| Paiement SasPay (sessions de checkout, confirmation revérifiée auprès de l'API), Wave, Stripe, gabarit pour les autres ; anti-doublon | `src/app/api/webhooks/[provider]`, `src/lib/fulfilment.ts` |
+| Paiement Chariow (checkout API + Pulses signés, vente revérifiée auprès de l'API), SasPay, Wave, Stripe, gabarit pour les autres ; anti-doublon | `src/app/api/webhooks/[provider]`, `src/lib/fulfilment.ts` |
 | Livraison : email avec lien personnel (7 jours, 5 téléchargements), PDF dans un bucket privé, URL signée 2 min | `src/lib/email.ts`, `src/app/api/telecharger` |
 | Mode test clairement identifié (aucun paiement réel, commandes marquées TEST, exclues du CA et des conversions) | `src/app/(site)/paiement-test`, `PAYMENT_MODE=test` |
 | Admin : CA par devise, paiements réussis/échoués/en attente, commandes, renvoi de lien, export CSV, prix, codes promo, remplacement du PDF | `src/app/admin` |
@@ -33,5 +33,5 @@ Sans Supabase, la landing s'affiche avec les prix par défaut et le bouton de co
 
 - [docs/SUPABASE.md](docs/SUPABASE.md) — créer la base, le stockage privé et le compte admin
 - [docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md) — mettre en ligne sur blinky.digital (Netlify), variables d'environnement
-- [docs/PAIEMENT.md](docs/PAIEMENT.md) — brancher Wave, Stripe, SasPay ou un autre prestataire
+- [docs/PAIEMENT.md](docs/PAIEMENT.md) — brancher Chariow, SasPay, Wave, Stripe ou un autre prestataire
 - [docs/GESTION.md](docs/GESTION.md) — utiliser l'administration au quotidien

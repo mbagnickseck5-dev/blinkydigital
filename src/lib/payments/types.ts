@@ -6,6 +6,8 @@ export type CheckoutInput = {
   successUrl: string;
   cancelUrl: string;
   productName: string;
+  /** Téléphone du client (exigé par certains prestataires, ex. Chariow). */
+  phone?: { number: string; country: string } | null;
 };
 
 export type CheckoutResult = {
@@ -13,6 +15,8 @@ export type CheckoutResult = {
   url: string;
   /** Identifiant de session chez le prestataire (stocké pour relier le webhook). */
   sessionId: string | null;
+  /** true si la page de paiement peut s'afficher dans une fenêtre (iframe) sur notre site. */
+  embeddable?: boolean;
 };
 
 export type PaymentEvent = {
@@ -30,6 +34,9 @@ export type PaymentEvent = {
 
 export class WebhookSignatureError extends Error {}
 
+/** Le prestataire refuse la commande pour une raison à montrer telle quelle au client. */
+export class CheckoutRefusedError extends Error {}
+
 export interface PaymentProvider {
   id: string;
   label: string;
@@ -37,6 +44,11 @@ export interface PaymentProvider {
   isConfigured(): boolean;
   /** Devises acceptées (null = toutes). */
   currencies: string[] | null;
+  /**
+   * true si le prix est fixé chez le prestataire (ex. produit Chariow) : le montant réellement
+   * payé, lu sur son API, devient le montant de la commande au lieu d'être comparé au devis.
+   */
+  pricedByProvider?: boolean;
   createCheckout(input: CheckoutInput): Promise<CheckoutResult>;
   /** Vérifie la signature et traduit le corps brut en événement. Lève WebhookSignatureError si invalide. */
   parseWebhook(rawBody: string, headers: Headers): Promise<PaymentEvent>;

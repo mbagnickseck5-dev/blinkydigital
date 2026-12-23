@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { readAttribution, track } from "@/lib/track";
 import { useMarket } from "./MarketContext";
@@ -14,16 +15,60 @@ const INCLUDED = [
   "Planificateur, checklist de lancement et plan de 30 jours",
 ];
 
-export function Checkout({ storeReady, testMode }: { storeReady: boolean; testMode: boolean }) {
+const COUNTRIES: [string, string][] = [
+  ["SN", "Sénégal +221"], ["CI", "Côte d'Ivoire +225"], ["ML", "Mali +223"], ["BF", "Burkina Faso +226"],
+  ["GN", "Guinée +224"], ["NE", "Niger +227"], ["TG", "Togo +228"], ["BJ", "Bénin +229"], ["CM", "Cameroun +237"],
+  ["GA", "Gabon +241"], ["CG", "Congo +242"], ["CD", "RD Congo +243"], ["MR", "Mauritanie +222"],
+  ["MA", "Maroc +212"], ["DZ", "Algérie +213"], ["TN", "Tunisie +216"],
+  ["FR", "France +33"], ["BE", "Belgique +32"], ["CH", "Suisse +41"], ["LU", "Luxembourg +352"],
+  ["ES", "Espagne +34"], ["IT", "Italie +39"], ["DE", "Allemagne +49"], ["GB", "Royaume-Uni +44"],
+  ["CA", "Canada +1"], ["US", "États-Unis +1"],
+];
+const MARKET_COUNTRY: Record<string, string> = { SN: "SN", MA: "MA", EU: "FR" };
+
+export function Checkout({ storeReady, testMode, promos }: { storeReady: boolean; testMode: boolean; promos: boolean }) {
   const { markets, market, setCode } = useMarket();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [country, setCountry] = useState<string | null>(null);
+  const phoneCountry = country ?? MARKET_COUNTRY[market.code] ?? "SN";
   const [showPromo, setShowPromo] = useState(false);
   const [promo, setPromo] = useState("");
   const [promoInfo, setPromoInfo] = useState<{ amount: string; discount: string } | null>(null);
   const [promoError, setPromoError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [pay, setPay] = useState<{ url: string; id: string; key: string } | null>(null);
+  const router = useRouter();
+
+  // Paiement affiché dans une fenêtre sur le site : on suit l'état de la commande côté serveur
+  // (vérifié auprès du prestataire) et on passe à la page de confirmation dès qu'il est payé.
+  useEffect(() => {
+    if (!pay) return;
+    let stop = false;
+    const tick = async () => {
+      try {
+        const res = await fetch(`/api/commandes/${pay.id}?cle=${encodeURIComponent(pay.key)}`, { cache: "no-store" });
+        const j = res.ok ? await res.json() : null;
+        if (!stop && j?.status === "paid") {
+          router.push(`/merci?commande=${pay.id}&cle=${encodeURIComponent(pay.key)}`);
+          return;
+        }
+      } catch {}
+      if (!stop) setTimeout(tick, 4000);
+    };
+    const t = setTimeout(tick, 4000);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setPay(null);
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      stop = true;
+      clearTimeout(t);
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [pay, router]);
 
   async function applyPromo() {
     setPromoError(null);
@@ -48,14 +93,20 @@ export function Checkout({ storeReady, testMode }: { storeReady: boolean; testMo
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ market: market.code, name, email, promo: promoInfo ? promo : null, website: honeypot, ...readAttribution() }),
+        body: JSON.stringify({ market: market.code, name, email, phone: { country: phoneCountry, number: phone }, promo: promoInfo ? promo : null, website: honeypot, ...readAttribution() }),
       });
       const j = await res.json();
       if (!res.ok) throw new Error(j.error ?? "Une erreur est survenue.");
       track("InitiateCheckout", { value: market.value, currency: market.currency, eventId: `ic-${j.orderId}` });
-      sessionStorage.setItem("dc_last_order", JSON.stringify({ id: j.orderId, key: j.accessKey }));
-      // Petite attente pour laisser partir l'événement avant de quitter la page.
-      setTimeout(() => window.location.assign(j.checkoutUrl), 250);
+      localStorage.setItem("dc_last_order", JSON.stringify({ id: j.orderId, key: j.accessKey }));
+      if (j.embed) {
+        // Le client reste sur le site : la page de paiement s'ouvre dans une fenêtre.
+        setPay({ url: j.checkoutUrl, id: j.orderId, key: j.accessKey });
+        setLoading(false);
+      } else {
+        // Petite attente pour laisser partir l'événement avant de quitter la page.
+        setTimeout(() => window.location.assign(j.checkoutUrl), 250);
+      }
     } catch (err) {
       setError((err as Error).message);
       setLoading(false);
@@ -70,6 +121,28 @@ export function Checkout({ storeReady, testMode }: { storeReady: boolean; testMo
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
+      {pay && (
+        <div className="fixed inset-0 z-[100] flex items-end justify-center bg-navy-950/80 backdrop-blur-sm sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label="Paiement sécurisé">
+          <div className="flex h-[94dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl bg-white text-navy shadow-2xl sm:h-[88dvh] sm:rounded-3xl">
+            <div className="flex items-center justify-between gap-3 border-b border-navy/10 px-5 py-3">
+              <p className="flex items-center gap-2 text-sm font-semibold">
+                <Icon name="lock" className="h-4 w-4 text-violet" />
+                Paiement sécurisé · {market.price}
+              </p>
+              <button type="button" onClick={() => setPay(null)} className="rounded-full px-3 py-1 text-sm font-semibold text-navy/60 hover:bg-navy/5" aria-label="Fermer">
+                Fermer ✕
+              </button>
+            </div>
+            <iframe src={pay.url} title="Paiement sécurisé" className="w-full flex-1 border-0" allow="payment *; clipboard-write" />
+            <p className="border-t border-navy/10 px-5 py-2.5 text-center text-xs text-navy/60">
+              Une fois le paiement validé, vous êtes redirigé automatiquement.{" "}
+              <a href={pay.url} target="_blank" rel="noopener" className="font-semibold text-violet underline">
+                Ouvrir le paiement dans un nouvel onglet
+              </a>
+            </p>
+          </div>
+        </div>
+      )}
       <div className="rounded-3xl border border-white/10 bg-gradient-to-b from-navy-800/80 to-navy-900 p-6 sm:p-8">
         <p className="text-sm font-semibold uppercase tracking-widest text-mint">Prix de lancement</p>
         <div className="mt-5" role="radiogroup" aria-label="Choisissez votre marché">
@@ -146,9 +219,35 @@ export function Checkout({ storeReady, testMode }: { storeReady: boolean; testMo
           className="mt-1.5 w-full rounded-xl border border-navy/15 bg-white px-4 py-3 text-base outline-none ring-violet/40 focus:border-violet focus:ring-4"
           placeholder="vous@exemple.com"
         />
+        <label className="mt-4 block text-sm font-semibold" htmlFor="phone">Téléphone (WhatsApp de préférence)</label>
+        <div className="mt-1.5 flex gap-2">
+          <select
+            aria-label="Pays"
+            value={phoneCountry}
+            onChange={(e) => setCountry(e.target.value)}
+            className="w-[42%] min-w-0 rounded-xl border border-navy/15 bg-white px-2 py-3 text-sm outline-none ring-violet/40 focus:border-violet focus:ring-4"
+          >
+            {COUNTRIES.map(([c, l]) => (
+              <option key={c} value={c}>{l}</option>
+            ))}
+          </select>
+          <input
+            id="phone"
+            type="tel"
+            required
+            minLength={6}
+            maxLength={20}
+            autoComplete="tel-national"
+            inputMode="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            className="w-full min-w-0 rounded-xl border border-navy/15 bg-white px-4 py-3 text-base outline-none ring-violet/40 focus:border-violet focus:ring-4"
+            placeholder="77 123 45 67"
+          />
+        </div>
         <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
 
-        {!showPromo ? (
+        {!promos ? null : !showPromo ? (
           <button type="button" onClick={() => setShowPromo(true)} className="mt-4 text-sm font-semibold text-violet hover:underline">
             J&apos;ai un code promo
           </button>

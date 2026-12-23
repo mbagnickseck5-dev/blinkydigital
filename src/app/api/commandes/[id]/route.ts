@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isSupabaseConfigured } from "@/lib/config";
+import { isDirectChariow, isSupabaseConfigured } from "@/lib/config";
+import { checkDirectKey, directStatus } from "@/lib/direct-chariow";
 import { processPaymentEvent } from "@/lib/fulfilment";
 import { getProvider } from "@/lib/payments";
 import { getOrder } from "@/lib/store";
@@ -9,6 +10,14 @@ import { safeEqual, sha256 } from "@/lib/tokens";
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const key = req.nextUrl.searchParams.get("cle") ?? "";
+  if (key && isDirectChariow() && checkDirectKey(id, key)) {
+    try {
+      return NextResponse.json(await directStatus(id));
+    } catch (e) {
+      console.error("Statut Chariow", id, e);
+      return NextResponse.json({ status: "pending", test: false, direct: true, value: 0, currency: "XOF", emailSent: true, email: "" });
+    }
+  }
   if (!isSupabaseConfigured() || !key) return NextResponse.json({ error: "not found" }, { status: 404 });
   let order = await getOrder(id);
   if (!order || !safeEqual(order.access_key_hash, sha256(key))) {

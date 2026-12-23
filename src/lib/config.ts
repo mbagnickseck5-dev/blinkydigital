@@ -18,10 +18,26 @@ export const config = {
   },
 
   /** "test" : aucun paiement réel, page de test clairement identifiée. "live" : vrais prestataires. */
-  paymentMode: (env("PAYMENT_MODE") === "live" ? "live" : "test") as "test" | "live",
+  /** "live" par défaut ; "test" uniquement si PAYMENT_MODE=test est défini explicitement. */
+  paymentMode: (env("PAYMENT_MODE") === "test" ? "test" : "live") as "test" | "live",
   /** Prestataire par défaut quand un marché indique "default". */
-  defaultProvider: env("PAYMENT_PROVIDER") ?? "test",
+  defaultProvider: env("PAYMENT_PROVIDER") ?? "chariow",
 
+  chariow: {
+    apiKey: env("CHARIOW_API_KEY"),
+    /** Secret de signature du Pulse (whsec_...). */
+    pulseSecret: env("CHARIOW_PULSE_SECRET"),
+    /** Identifiant public (ou slug) du produit sur Chariow. */
+    productId: env("CHARIOW_PRODUCT_ID") ?? "prd_4xhavape",
+    /** Facultatif : variantes de prix par marché, ex. "SN:pv_x,MA:pv_y,EU:pv_z". */
+    priceVariants: Object.fromEntries(
+      (env("CHARIOW_PRICE_VARIANTS") ?? "")
+        .split(",")
+        .map((p) => p.split(":").map((x) => x.trim()))
+        .filter((p) => p.length === 2 && p[0] && p[1]),
+    ) as Record<string, string>,
+    baseUrl: env("CHARIOW_BASE_URL") ?? "https://api.chariow.com/v1",
+  },
   saspay: {
     secretKey: env("SASPAY_SECRET_KEY"),
     webhookSecret: env("SASPAY_WEBHOOK_SECRET"),
@@ -69,6 +85,14 @@ export const config = {
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean),
 };
+
+/**
+ * Vente directe Chariow : sans base Supabase, le site crée le paiement Chariow et vérifie la
+ * vente sur l'API Chariow ; Chariow livre le PDF et garde l'historique des ventes.
+ */
+export function isDirectChariow(): boolean {
+  return !isSupabaseConfigured() && config.paymentMode === "live" && Boolean(config.chariow.apiKey && config.chariow.productId);
+}
 
 export function isSupabaseConfigured(): boolean {
   return Boolean(config.supabase.url && config.supabase.serviceRoleKey);

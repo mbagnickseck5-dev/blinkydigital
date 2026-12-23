@@ -58,6 +58,7 @@ create table if not exists public.orders (
   promo_code         text,
   customer_name      text not null,
   customer_email     text not null,
+  customer_phone     text,
   provider           text not null,
   provider_session_id text,
   provider_ref       text,
@@ -77,6 +78,9 @@ create unique index if not exists orders_provider_ref_uidx
   on public.orders (provider, provider_ref) where provider_ref is not null;
 create index if not exists orders_created_idx on public.orders (created_at desc);
 create index if not exists orders_status_idx on public.orders (status);
+-- Ajouté après la première version (téléphone demandé par Chariow)
+alter table public.orders add column if not exists customer_phone text;
+
 create index if not exists orders_email_idx on public.orders (lower(customer_email));
 create unique index if not exists orders_download_token_uidx
   on public.orders (download_token_hash) where download_token_hash is not null;

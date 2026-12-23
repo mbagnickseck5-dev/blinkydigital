@@ -13,6 +13,7 @@ export default function Page() {
       <h2>Données collectées</h2>
       <ul>
         <li>Nom et adresse email : pour traiter la commande et envoyer l&apos;ebook.</li>
+        <li>Numéro de téléphone : exigé par notre prestataire de paiement Chariow, et pour vous joindre en cas de problème avec la commande.</li>
         <li>Informations de commande (marché, montant, statut, code promo) : comptabilité et service client.</li>
         <li>Données techniques (adresse IP, navigateur) et paramètres de campagne (UTM) : sécurité et mesure des ventes.</li>
       </ul>
@@ -26,7 +27,7 @@ export default function Page() {
       </p>
       <h2>Sous-traitants</h2>
       <p>
-        Hébergement : Netlify. Base de données et stockage : Supabase. Emails : Resend. Paiement : SasPay. Mesure :
+        Hébergement : Netlify. Base de données et stockage : Supabase. Emails : Resend. Paiement : Chariow. Mesure :
         Meta, TikTok, Google. Certains de ces services peuvent traiter des données hors de votre pays.
       </p>
       <h2>Durée de conservation</h2>
