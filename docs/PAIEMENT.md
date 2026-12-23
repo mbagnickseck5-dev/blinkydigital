@@ -25,7 +25,7 @@ Si un marché n'a pas de prestataire configuré qui accepte sa devise, le site a
 ## Chariow — prestataire retenu, prêt à l'emploi
 Le site utilise l'API officielle Chariow (`https://api.chariow.com/v1`, doc : https://chariow.dev).
 
-1. Sur Chariow, créez le produit **DIGITAL CASH 2027** (ebook, 5 000 FCFA, PDF joint) et publiez-le. Notez son identifiant public ou son slug → `CHARIOW_PRODUCT_ID`.
+1. Sur Chariow, créez le produit **DIGITAL CASH 2027** (ebook, 5 000 FCFA, PDF joint) et publiez-le. Son identifiant est `prd_4xhavape` (déjà réglé par défaut ; `CHARIOW_PRODUCT_ID` permet de le changer).
 2. **Clé API** avec les droits `checkout.write` et `sales.read` → `CHARIOW_API_KEY` (secret, uniquement dans Netlify).
 3. **Automatisation → Pulses → Ajouter un Pulse** : URL `https://blinky.digital/api/webhooks/chariow`, événements `successful.sale`, `failed.sale`, `abandoned.sale`, produit DIGITAL CASH 2027. Copiez le secret de signature (`whsec_…`) → `CHARIOW_PULSE_SECRET`.
 4. `PAYMENT_PROVIDER=chariow`, `PAYMENT_MODE=live`, puis redéploiement.

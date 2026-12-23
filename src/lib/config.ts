@@ -27,7 +27,7 @@ export const config = {
     /** Secret de signature du Pulse (whsec_...). */
     pulseSecret: env("CHARIOW_PULSE_SECRET"),
     /** Identifiant public (ou slug) du produit sur Chariow. */
-    productId: env("CHARIOW_PRODUCT_ID"),
+    productId: env("CHARIOW_PRODUCT_ID") ?? "prd_4xhavape",
     /** Facultatif : variantes de prix par marché, ex. "SN:pv_x,MA:pv_y,EU:pv_z". */
     priceVariants: Object.fromEntries(
       (env("CHARIOW_PRICE_VARIANTS") ?? "")
