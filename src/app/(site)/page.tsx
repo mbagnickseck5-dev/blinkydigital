@@ -6,6 +6,7 @@ import { Gallery } from "@/components/landing/Gallery";
 import { MarketProvider, MarketPrice, type PublicMarket } from "@/components/landing/MarketContext";
 import { SiteHeader } from "@/components/landing/SiteHeader";
 import { StickyCta } from "@/components/landing/StickyCta";
+import { WhatsAppButton } from "@/components/landing/WhatsAppButton";
 import { ViewContent } from "@/components/landing/ViewContent";
 import { BONUSES, CHAPTER_STRUCTURE, CHAPTERS, FAQ, PREVIEWS, PRODUCT } from "@/lib/catalog";
 import { config, isDirectChariow, isSupabaseConfigured } from "@/lib/config";
@@ -90,20 +91,20 @@ export default async function Home() {
           <div aria-hidden className="grid-bg absolute inset-0" />
           <div aria-hidden className="absolute -right-40 -top-40 h-[520px] w-[520px] rounded-full bg-violet/25 blur-[120px]" />
           <div aria-hidden className="absolute -left-40 top-60 h-[380px] w-[380px] rounded-full bg-mint/10 blur-[120px]" />
-          <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 md:gap-12 pb-16 pt-10 md:grid-cols-[1.15fr_0.85fr] md:pb-28 md:pt-20">
+          <div className="relative mx-auto grid max-w-6xl items-center gap-6 px-4 md:gap-12 pb-16 pt-6 md:grid-cols-[1.15fr_0.85fr] md:pb-28 md:pt-20">
             <div>
               <p className="inline-flex items-center gap-2 rounded-full border border-mint/30 bg-mint/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-mint">
                 <span className="h-1.5 w-1.5 rounded-full bg-mint" /> Nouvelle édition 2027
               </p>
-              <h1 className="mt-5 text-[2.5rem] font-bold leading-[1.05] sm:text-5xl lg:text-6xl">
+              <h1 className="mt-4 text-[2.25rem] font-bold leading-[1.05] sm:text-5xl lg:text-6xl">
                 Transformez Internet en <span className="text-gradient">opportunité.</span>
               </h1>
-              <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/75">
+              <p className="mt-4 max-w-xl text-base leading-relaxed sm:text-lg text-white/75">
                 Découvrez les méthodes, compétences et outils pour apprendre à générer des revenus sur Internet en 2027, même en
                 partant de zéro.
               </p>
 
-              <dl className="mt-8 grid max-w-xl grid-cols-4 gap-2 sm:gap-3">
+              <dl className="mt-6 grid max-w-xl grid-cols-4 gap-2 sm:gap-3">
                 {STATS.map((s) => (
                   <div key={s.label} className="rounded-2xl border border-white/10 bg-white/[0.03] px-2.5 py-3 sm:px-4">
                     <Icon name={s.icon} className="h-4 w-4 text-mint" />
@@ -116,7 +117,7 @@ export default async function Home() {
                 ))}
               </dl>
 
-              <div id="hero-cta" className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center">
+              <div id="hero-cta" className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
                 <a
                   href="#commander"
                   className="inline-flex items-center justify-center gap-2 rounded-2xl bg-violet px-8 py-4 text-lg font-bold text-white shadow-xl shadow-violet/40 transition hover:-translate-y-0.5 hover:bg-violet-400"
@@ -130,7 +131,7 @@ export default async function Home() {
                 </p>
               </div>
             </div>
-            <BookMockup className="order-first mx-auto w-[46%] max-w-[340px] md:order-none md:w-full" />
+            <BookMockup className="order-first mx-auto w-[30%] max-w-[340px] md:order-none md:w-full" />
           </div>
         </section>
 
@@ -318,6 +319,7 @@ export default async function Home() {
         </section>
       </main>
       <StickyCta />
+      <WhatsAppButton />
     </MarketProvider>
   );
 }

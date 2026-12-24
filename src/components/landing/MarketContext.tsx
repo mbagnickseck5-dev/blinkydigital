@@ -27,11 +27,30 @@ function guess(markets: PublicMarket[]): string {
   return markets[0].code;
 }
 
+const EUROPE = new Set(
+  "AT BE BG CY CZ DE DK EE ES FI FR GR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK IS LI NO CH GB MC AD SM VA GP MQ GF RE YT MF PM BL NC PF WF".split(" "),
+);
+
 export function MarketProvider({ markets, children }: { markets: PublicMarket[]; children: React.ReactNode }) {
   const [code, setCodeState] = useState(markets[0]?.code);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture du navigateur après hydratation
     setCodeState(guess(markets));
+    // Affinage par pays réel (IP), sauf choix explicite du visiteur.
+    const explicit = new URLSearchParams(window.location.search).get("marche") || window.localStorage.getItem("dc_market");
+    if (explicit || !markets.some((m) => m.code === "EU")) return;
+    let cancelled = false;
+    fetch("/api/geo")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { country?: string | null } | null) => {
+        const c = d?.country?.toUpperCase();
+        if (cancelled || !c) return;
+        setCodeState(EUROPE.has(c) ? "EU" : markets.find((m) => m.code !== "EU")?.code ?? markets[0].code);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
   }, [markets]);
   const setCode = (c: string) => {
     setCodeState(c);
