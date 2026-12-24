@@ -9,6 +9,26 @@ const TIKTOK_ID = process.env.NEXT_PUBLIC_TIKTOK_PIXEL_ID;
 const GA_ID = process.env.NEXT_PUBLIC_GA4_ID;
 const anyPixel = Boolean(META_ID || TIKTOK_ID || GA_ID);
 
+// Pays où le RGPD (ou une loi équivalente) impose l'accord avant les cookies de mesure :
+// Union européenne, Espace économique européen, Suisse et Royaume-Uni.
+const CONSENT_COUNTRIES = new Set([
+  "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU",
+  "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "IS", "LI", "NO", "CH", "GB",
+  "GP", "MQ", "GF", "RE", "YT", "MF", "PM", "BL", "NC", "PF", "WF",
+]);
+
+/** Pays du visiteur, ou null si inconnu (dans ce cas on demande l'accord, par prudence). */
+async function visitorCountry(): Promise<string | null> {
+  try {
+    const res = await fetch("/api/geo", { cache: "no-store" });
+    if (!res.ok) return null;
+    const j = (await res.json()) as { country?: string | null };
+    return j.country ?? null;
+  } catch {
+    return null;
+  }
+}
+
 type Fn = ((...a: unknown[]) => void) & Record<string, unknown>;
 type W = Window & Record<string, unknown>;
 
@@ -86,8 +106,20 @@ export default function Tracking() {
     captureUtm();
     const c = getConsent();
     if (c === "granted") loadPixels();
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- le choix est lu dans localStorage après hydratation
-    else if (c === null && anyPixel && consentRequired) setAsk(true);
+    else if (c === null && anyPixel && consentRequired) {
+      // Hors Europe, pas de bandeau : la mesure démarre directement.
+      let cancelled = false;
+      visitorCountry().then((country) => {
+        if (cancelled) return;
+        if (country && !CONSENT_COUNTRIES.has(country)) {
+          window.localStorage.setItem(CONSENT_KEY, "granted");
+          loadPixels();
+        } else setAsk(true);
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
   }, []);
 
   function decide(v: "granted" | "denied") {

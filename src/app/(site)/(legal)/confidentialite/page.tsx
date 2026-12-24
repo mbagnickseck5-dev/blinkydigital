@@ -20,10 +20,12 @@ export default function Page() {
       <p>Les données de paiement (carte, mobile money) sont traitées uniquement par le prestataire de paiement.</p>
       <h2>Cookies et mesure d&apos;audience</h2>
       <p>
-        Avec votre accord, nous utilisons Meta Pixel, TikTok Pixel et Google Analytics pour mesurer l&apos;efficacité de nos
-        publicités. Lorsqu&apos;un achat est confirmé et que vous avez accepté ces cookies, une version chiffrée (hachée) de votre email
-        peut être transmise à Meta (Conversions API) pour attribuer la vente. Vous pouvez refuser : le site fonctionne normalement.
-        Pour changer d&apos;avis, effacez les données du site dans votre navigateur.
+        Nous utilisons Meta Pixel, TikTok Pixel et Google Analytics pour mesurer l&apos;efficacité de nos publicités. Si vous
+        visitez le site depuis l&apos;Europe (Union européenne, Espace économique européen, Suisse, Royaume-Uni), ces outils ne
+        s&apos;activent qu&apos;avec votre accord, et vous pouvez refuser : le site fonctionne normalement. Ailleurs, ils
+        s&apos;activent dès votre arrivée sur le site. Lorsqu&apos;un achat est confirmé, une version chiffrée (hachée) de votre
+        email peut être transmise à Meta (Conversions API) pour attribuer la vente. Pour effacer ces informations, supprimez les
+        données du site dans votre navigateur.
       </p>
       <h2>Sous-traitants</h2>
       <p>
