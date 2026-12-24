@@ -23,7 +23,6 @@ function guess(markets: PublicMarket[]): string {
   const saved = window.localStorage.getItem("dc_market");
   if (saved && has(saved)) return saved;
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
-  if (tz === "Africa/Casablanca" && has("MA")) return "MA";
   if (tz.startsWith("Europe/") && has("EU")) return "EU";
   return markets[0].code;
 }

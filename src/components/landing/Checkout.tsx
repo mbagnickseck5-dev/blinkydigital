@@ -186,7 +186,7 @@ export function Checkout({ storeReady, testMode, promos }: { storeReady: boolean
       <div className="rounded-3xl border border-white/10 bg-gradient-to-b from-navy-800/80 to-navy-900 p-6 sm:p-8">
         <p className="text-sm font-semibold uppercase tracking-widest text-mint">Prix de lancement</p>
         <div className="mt-5" role="radiogroup" aria-label="Choisissez votre marché">
-          <div className="grid grid-cols-3 gap-2 rounded-2xl bg-navy-950/70 p-1.5">
+          <div className="grid gap-2 rounded-2xl bg-navy-950/70 p-1.5" style={{ gridTemplateColumns: `repeat(${Math.max(1, markets.length)}, minmax(0, 1fr))` }}>
             {markets.map((m) => (
               <button
                 key={m.code}
