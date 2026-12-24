@@ -3,7 +3,9 @@ import { DEFAULT_MARKETS } from "@/lib/catalog";
 import { formatPrice, toMinor } from "@/lib/money";
 import { PromoError, quote, type PromoCode } from "@/lib/pricing";
 
-const [SN, MA, EU] = DEFAULT_MARKETS;
+const [SN, EU] = DEFAULT_MARKETS;
+// Marché hors catalogue, pour tester les montants fixes dans une autre devise.
+const MA = { ...SN, code: "MA", label: "Maroc", currency: "MAD", amount_minor: 9900 };
 const promo = (p: Partial<PromoCode>): PromoCode => ({
   id: "1", code: "TEST", kind: "percent", value: 20, currency: null, markets: null,
   max_uses: null, uses: 0, expires_at: null, active: true, ...p,
