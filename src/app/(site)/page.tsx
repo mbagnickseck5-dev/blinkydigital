@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { Icon } from "@/components/Icon";
 import { BookMockup } from "@/components/landing/BookMockup";
 import { Checkout } from "@/components/landing/Checkout";
@@ -14,6 +15,12 @@ import { listMarkets } from "@/lib/store";
 // Les prix viennent de la base : la page est régénérée au plus toutes les 60 s,
 // et immédiatement quand l'admin modifie un prix.
 export const revalidate = 60;
+
+const AUTHOR_STATS: [string, string][] = [
+  ["+5 ans", "en e-commerce"],
+  ["+1 500", "commandes traitées"],
+  ["2 pays", "où nous vendons"],
+];
 
 const STATS = [
   { value: "97", label: "pages", icon: "book" },
@@ -134,7 +141,7 @@ export default async function Home() {
               <p className="text-sm font-semibold uppercase tracking-widest text-violet-400">Pour qui ?</p>
               <h2 className="mt-3 text-3xl font-bold sm:text-4xl">Un guide pour passer de l&apos;idée au premier test réel</h2>
               <p className="mt-4 text-white/70">
-                Pensé pour l&apos;Afrique francophone et la diaspora, avec des exemples en FCFA et en dirhams, et une règle simple :
+                Pensé pour le Sénégal, l&apos;Afrique francophone et la diaspora en Europe, avec une règle simple :
                 valider avant d&apos;investir.
               </p>
             </div>
@@ -215,6 +222,47 @@ export default async function Home() {
               </li>
             ))}
           </ul>
+        </section>
+
+        {/* AUTEUR */}
+        <section id="auteur" className="border-y border-white/5 bg-navy-900/60">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:grid-cols-[0.75fr_1.25fr] md:py-24">
+            <div className="relative mx-auto w-full max-w-[340px]">
+              <div aria-hidden className="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-violet/40 to-mint/20 blur-2xl" />
+              <Image
+                src="/formation/mbagnick-seck.jpg"
+                alt="Mbagnick Seck, fondateur de Blinky Academy"
+                width={500}
+                height={888}
+                sizes="(min-width: 768px) 340px, 80vw"
+                className="relative aspect-[4/5] w-full rounded-[1.75rem] border border-white/10 object-cover object-top"
+              />
+            </div>
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-widest text-mint">Qui est derrière ce guide</p>
+              <h2 className="mt-3 text-3xl font-bold sm:text-4xl">Mbagnick Seck</h2>
+              <p className="mt-1 font-medium text-violet-400">Fondateur de Blinky Academy · E-commerçant et entrepreneur digital</p>
+              <div className="mt-6 space-y-4 text-white/75">
+                <p>
+                  Je vends en ligne depuis plusieurs années avec mon équipe : publicité, confirmation des commandes, suivi client et
+                  livraison. Avant le e-commerce, j&apos;ai connu l&apos;échec dans le commerce physique. C&apos;est en changeant de modèle
+                  que tout a changé.
+                </p>
+                <p>
+                  DIGITAL CASH 2027 rassemble ce que j&apos;applique sur le terrain : choisir une activité réaliste, la tester avec un petit
+                  budget, trouver ses premiers clients et utiliser l&apos;IA pour avancer plus vite. Sans promesse de revenus, avec une méthode.
+                </p>
+              </div>
+              <ul className="mt-8 grid grid-cols-3 gap-3 text-center">
+                {AUTHOR_STATS.map(([k, v]) => (
+                  <li key={v} className="rounded-2xl border border-white/10 bg-navy-950/60 px-3 py-4">
+                    <p className="font-display text-2xl font-bold text-white sm:text-3xl">{k}</p>
+                    <p className="mt-1 text-xs leading-snug text-white/60 sm:text-sm">{v}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </section>
 
         {/* TARIFS + COMMANDE */}

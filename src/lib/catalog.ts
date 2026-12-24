@@ -26,8 +26,7 @@ export type Market = {
 
 /** Prix par défaut, utilisés tant que Supabase n'est pas configuré. Ensuite, la table `markets` fait foi. */
 export const DEFAULT_MARKETS: Market[] = [
-  { code: "SN", label: "Sénégal", flag: "🇸🇳", currency: "XOF", amount_minor: 5000, compare_at_minor: null, provider: "default", active: true, sort: 1 },
-  { code: "MA", label: "Maroc", flag: "🇲🇦", currency: "MAD", amount_minor: 9900, compare_at_minor: null, provider: "default", active: true, sort: 2 },
+  { code: "SN", label: "Afrique", flag: "🌍", currency: "XOF", amount_minor: 5000, compare_at_minor: null, provider: "default", active: true, sort: 1 },
   { code: "EU", label: "Europe", flag: "🇪🇺", currency: "EUR", amount_minor: 990, compare_at_minor: null, provider: "default", active: true, sort: 3 },
 ];
 
@@ -97,7 +96,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Le contenu est-il adapté à mon pays ?",
-    a: "Le guide est écrit pour l'Afrique francophone (Sénégal, Maroc, Côte d'Ivoire…) et la diaspora. Les exemples utilisent le FCFA et le dirham, et rappellent de vérifier les règles locales, les outils et les moyens de paiement disponibles chez vous.",
+    a: "Le guide est écrit pour le Sénégal, l'Afrique francophone (Côte d'Ivoire, Mali, Cameroun…) et la diaspora en Europe. Les exemples rappellent de vérifier les règles locales, les outils et les moyens de paiement disponibles chez vous.",
   },
   {
     q: "Et si je ne reçois pas mon ebook ?",

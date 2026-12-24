@@ -38,7 +38,7 @@ export default function Page() {
       <h2>Vos droits</h2>
       <p>
         Vous pouvez demander l&apos;accès, la rectification ou la suppression de vos données en nous écrivant. Vous pouvez aussi saisir
-        l&apos;autorité compétente de votre pays (par exemple la CDP au Sénégal, la CNDP au Maroc ou la CNIL en France).
+        l&apos;autorité compétente de votre pays (par exemple la CDP au Sénégal ou la CNIL en France).
       </p>
     </LegalPage>
   );

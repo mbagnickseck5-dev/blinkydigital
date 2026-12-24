@@ -18,8 +18,8 @@ export default function Page() {
       </p>
       <h2>2. Prix</h2>
       <p>
-        Les prix sont indiqués sur la page de vente, toutes taxes comprises le cas échéant, dans la devise du marché choisi (FCFA,
-        dirham marocain ou euro). <Todo>mention de TVA applicable ou d&apos;exonération</Todo>. Le prix applicable est celui affiché au
+        Les prix sont indiqués sur la page de vente, toutes taxes comprises le cas échéant, dans la devise du marché choisi (franc CFA
+        ou euro). <Todo>mention de TVA applicable ou d&apos;exonération</Todo>. Le prix applicable est celui affiché au
         moment de la commande.
       </p>
       <h2>3. Commande et paiement</h2>

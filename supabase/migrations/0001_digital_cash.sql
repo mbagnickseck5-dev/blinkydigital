@@ -20,10 +20,11 @@ create table if not exists public.markets (
 );
 
 insert into public.markets (code, label, flag, currency, amount_minor, provider, sort) values
-  ('SN', 'Sénégal', '🇸🇳', 'XOF', 5000, 'default', 1),
-  ('MA', 'Maroc',   '🇲🇦', 'MAD', 9900, 'default', 2),
+  ('SN', 'Afrique', '🌍', 'XOF', 5000, 'default', 1),
   ('EU', 'Europe',  '🇪🇺', 'EUR',  990, 'default', 3)
 on conflict (code) do nothing;
+-- Le Maroc n'est plus ciblé (décision du 24/12/2026).
+update public.markets set active = false where code = 'MA';
 
 -- Codes promo ----------------------------------------------------------------
 create table if not exists public.promo_codes (
