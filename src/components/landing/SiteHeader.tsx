@@ -13,8 +13,8 @@ export function SiteHeader({ cta = true, ctaHref = "/#commander", nav = true }: 
         </Link>
         {nav && (
           <nav className="hidden items-center gap-7 text-sm text-white/70 md:flex">
-            <Link href="/#exemples" className="hover:text-white">Avant / après</Link>
-            <Link href="/#programme" className="hover:text-white">Programme</Link>
+            <Link href="/#exemples" className="hover:text-white">Exemples</Link>
+            <Link href="/#programme" className="hover:text-white">Le guide</Link>
             <Link href="/#faq" className="hover:text-white">FAQ</Link>
           </nav>
         )}
