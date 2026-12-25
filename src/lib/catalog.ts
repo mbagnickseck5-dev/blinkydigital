@@ -116,10 +116,9 @@ export const IA_PRODUCT = {
     "100 instructions prêtes à copier pour créer vos photos produits, vos textes de pub, vos vidéos et vos réponses WhatsApp avec l'IA. Guide PDF de 44 pages pour les commerçants en ligne d'Afrique francophone.",
 };
 
-/** Prix affichés du guide IA (le prix réellement payé est celui du produit Chariow). */
+/** Prix du guide IA : un seul produit Chariow à 5 000 FCFA pour tous les pays (Chariow convertit pour les paiements par carte). */
 export const IA_MARKETS: Market[] = [
   { code: "SN", label: "Afrique", flag: "🌍", currency: "XOF", amount_minor: 5000, compare_at_minor: 7500, provider: "default", active: true, sort: 1 },
-  { code: "EU", label: "Europe", flag: "🇪🇺", currency: "EUR", amount_minor: 990, compare_at_minor: 1490, provider: "default", active: true, sort: 3 },
 ];
 
 /**
