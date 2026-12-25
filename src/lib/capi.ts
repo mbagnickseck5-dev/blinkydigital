@@ -33,7 +33,7 @@ export async function sendMetaPurchase(order: Order): Promise<boolean> {
         custom_data: {
           currency: order.currency,
           value: toMajor(order.amount_minor, order.currency),
-          content_ids: ["digital-cash-2027"],
+          content_ids: ["ia-commercant"],
           content_type: "product",
           order_id: order.id,
         },

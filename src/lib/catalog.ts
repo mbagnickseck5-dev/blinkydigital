@@ -118,9 +118,15 @@ export const IA_PRODUCT = {
 
 /** Prix affichés du guide IA (le prix réellement payé est celui du produit Chariow). */
 export const IA_MARKETS: Market[] = [
-  { code: "SN", label: "Afrique", flag: "🌍", currency: "XOF", amount_minor: 5000, compare_at_minor: null, provider: "default", active: true, sort: 1 },
-  { code: "EU", label: "Europe", flag: "🇪🇺", currency: "EUR", amount_minor: 990, compare_at_minor: null, provider: "default", active: true, sort: 3 },
+  { code: "SN", label: "Afrique", flag: "🌍", currency: "XOF", amount_minor: 5000, compare_at_minor: 7500, provider: "default", active: true, sort: 1 },
+  { code: "EU", label: "Europe", flag: "🇪🇺", currency: "EUR", amount_minor: 990, compare_at_minor: 1490, provider: "default", active: true, sort: 3 },
 ];
+
+/**
+ * Fin du prix de lancement (même date pour tous les visiteurs). Après cette date, le compte à rebours
+ * et le prix barré disparaissent : il faut alors passer le produit Chariow au prix normal (compare_at_minor).
+ */
+export const IA_LAUNCH_END = "2027-01-31T23:59:59Z";
 
 export const IA_INCLUDED = [
   "Guide PDF de 44 pages",

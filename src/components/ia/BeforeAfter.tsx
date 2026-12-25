@@ -9,12 +9,14 @@ export function BeforeAfter({
   after,
   alt,
   priority = false,
+  className = "aspect-square",
   sizes = "(min-width: 768px) 480px, 92vw",
 }: {
   before: string;
   after: string;
   alt: string;
   priority?: boolean;
+  className?: string;
   sizes?: string;
 }) {
   const [pos, setPos] = useState(50);
@@ -30,7 +32,7 @@ export function BeforeAfter({
   return (
     <div
       ref={box}
-      className="relative aspect-square w-full touch-pan-y select-none overflow-hidden rounded-3xl bg-white/5"
+      className={`relative w-full touch-pan-y ${className} select-none overflow-hidden rounded-3xl bg-white/5`}
       onPointerDown={(e) => {
         dragging.current = true;
         (e.target as Element).setPointerCapture?.(e.pointerId);
