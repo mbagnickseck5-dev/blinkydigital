@@ -244,7 +244,7 @@ function OrderSheet({
               </div>
               <div className="ml-auto text-right">
                 <p className="whitespace-nowrap text-2xl font-extrabold leading-none">{market.price}</p>
-                {market.compareAt && <p className="mt-1 text-sm text-ink/45 line-through">{market.compareAt}</p>}
+                {market.compareAt && <p className="mt-1 text-xs font-semibold text-ink/50">puis {market.compareAt} après le 31 janvier</p>}
               </div>
             </div>
 
@@ -344,7 +344,7 @@ export function StickyOrderBar({ label }: { label: string }) {
           <p className="truncate text-xs font-semibold text-ink/55">{label}</p>
           <p className="flex items-baseline gap-2">
             <span className="text-lg font-extrabold text-ink">{market.price}</span>
-            {market.compareAt && <span className="text-xs text-ink/40 line-through">{market.compareAt}</span>}
+            {market.compareAt && <span className="text-xs text-ink/50">puis {market.compareAt}</span>}
           </p>
         </div>
         <button type="button" onClick={open} className="rounded-full bg-flame px-6 py-3 font-extrabold text-white shadow-[0_8px_24px_-8px_rgba(255,91,20,0.8)]">
@@ -353,4 +353,10 @@ export function StickyOrderBar({ label }: { label: string }) {
       </div>
     </div>
   );
+}
+
+/** Prix futur du marché choisi par le visiteur (« puis 7 500 FCFA »), pour annoncer la fin du prix de lancement. */
+export function NextPrice() {
+  const { market } = useMarket();
+  return market.compareAt ? <>{market.compareAt}</> : null;
 }

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { BeforeAfter } from "@/components/ia/BeforeAfter";
 import { Countdown } from "@/components/ia/Countdown";
-import { OrderButton, OrderProvider, StickyOrderBar } from "@/components/ia/Order";
+import { NextPrice, OrderButton, OrderProvider, StickyOrderBar } from "@/components/ia/Order";
 import { Reveal } from "@/components/ia/Reveal";
 import { MarketProvider, type PublicMarket } from "@/components/landing/MarketContext";
 import { NUMBER, WhatsAppButton } from "@/components/landing/WhatsAppButton";
@@ -65,7 +65,6 @@ export default function Home() {
     compareAt: launch && m.compare_at_minor ? formatPrice(m.compare_at_minor, m.currency) : null,
     value: toMajor(m.amount_minor, m.currency),
   }));
-  const pct = launch && IA_MARKETS[0].compare_at_minor ? Math.round((1 - IA_MARKETS[0].amount_minor / IA_MARKETS[0].compare_at_minor) * 100) : 0;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -98,9 +97,9 @@ export default function Home() {
           {/* BANDEAU URGENCE */}
           {launch && (
             <div className="bg-ink px-4 py-2.5 text-center text-[13px] font-semibold text-white sm:text-sm">
-              <span className="mr-1.5 inline-block rounded-full bg-flame px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider">-{pct}%</span>
-              <span className="hidden sm:inline">Prix de lancement · se termine dans </span>
-              <span className="sm:hidden">Fin du prix de lancement : </span>
+              <span className="mr-1.5 inline-block rounded-full bg-flame px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wider">Lancement</span>
+              <span className="hidden sm:inline">Le prix passe à <NextPrice /> dans </span>
+              <span className="sm:hidden">Prix en hausse dans </span>
               <Countdown end={IA_LAUNCH_END} compact className="text-flame" />
             </div>
           )}
@@ -162,8 +161,10 @@ export default function Home() {
                     <OrderButton className="w-full sm:w-auto" />
                     {launch && (
                       <p className="w-full text-center text-sm text-ink/55 sm:w-auto sm:text-left">
-                        au lieu de <span className="font-semibold line-through">{markets[0].compareAt}</span>
-                        <br className="hidden sm:block" /> <span className="font-semibold text-flame">· Prix de lancement</span>
+                        <span className="font-semibold text-flame">Prix de lancement</span> jusqu&apos;au 31 janvier,
+                        <br className="hidden sm:block" /> puis <span className="font-semibold">
+                          <NextPrice />
+                        </span>
                       </p>
                     )}
                   </div>
@@ -329,7 +330,7 @@ export default function Home() {
                   </ul>
                   {launch && (
                     <div className="mt-8">
-                      <p className="text-sm font-semibold text-white/60">Le prix de lancement se termine dans :</p>
+                      <p className="text-sm font-semibold text-white/60">Prix de lancement jusqu&apos;au 31 janvier, puis <NextPrice />. Il reste :</p>
                       <Countdown end={IA_LAUNCH_END} className="mt-3" />
                     </div>
                   )}
