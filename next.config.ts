@@ -25,6 +25,10 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [{ source: "/formation", destination: "/formation/index.html" }];
   },
+  // L'ancienne adresse de la page du guide IA mène à l'accueil.
+  async redirects() {
+    return [{ source: "/ia-commercant", destination: "/", permanent: true }];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

@@ -1,5 +1,5 @@
 export const NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "221771040233";
-const TEXT = "Bonjour, j'ai une question sur l'ebook DIGITAL CASH 2027.";
+const TEXT = "Bonjour, j'ai une question sur le guide « L'IA du commerçant ».";
 
 /** Bouton flottant WhatsApp pour les questions avant achat. */
 export function WhatsAppButton({ text = TEXT }: { text?: string }) {
