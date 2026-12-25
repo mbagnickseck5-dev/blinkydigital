@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
+import { Instrument_Serif } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
@@ -14,7 +14,6 @@ import { IA_CHAPTERS, IA_EXAMPLES, IA_FAQ, IA_INCLUDED, IA_LAUNCH_END, IA_MARKET
 import { config, isIaReady } from "@/lib/config";
 import { formatPrice, toMajor } from "@/lib/money";
 
-const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-jakarta", display: "swap" });
 const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["italic"], variable: "--font-serif", display: "swap" });
 
 export const revalidate = 60;
@@ -87,7 +86,7 @@ export default function Home() {
 
   return (
     <div
-      className={`${jakarta.variable} ${serif.variable} min-h-screen bg-cream text-ink [--font-display:var(--font-jakarta)] [--font-sans:var(--font-jakarta)] [font-family:var(--font-jakarta)] [&_h1]:tracking-[-0.035em] [&_h2]:tracking-[-0.03em]`}
+      className={`${serif.variable} min-h-screen bg-cream text-ink [&_h1]:tracking-[-0.035em] [&_h2]:tracking-[-0.03em]`}
     >
       <MarketProvider markets={markets}>
         <OrderProvider ready={ready} productName={IA_PRODUCT.name} closedHint={closedHint}>
@@ -105,7 +104,7 @@ export default function Home() {
           )}
 
           {/* EN-TÊTE */}
-          <header className="sticky top-0 z-40 border-b border-ink/[0.06] bg-cream/85 backdrop-blur-lg">
+          <header className="sticky top-0 z-40 border-b border-ink/[0.06] bg-cream/95 md:bg-cream/85 md:backdrop-blur-lg">
             <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
               <Link href="/" className="flex items-center gap-2.5" aria-label="Blinky Academy — accueil">
                 <Image src="/logo-blinky-academy.webp" alt="" width={34} height={34} className="rounded-full" priority />
@@ -123,8 +122,7 @@ export default function Home() {
           <main>
             {/* HERO */}
             <section className="relative overflow-hidden">
-              <div aria-hidden className="absolute -right-32 -top-32 h-[460px] w-[460px] rounded-full bg-flame/15 blur-[110px]" />
-              <div aria-hidden className="absolute -left-40 bottom-0 h-[360px] w-[360px] rounded-full bg-[#ffc89e]/40 blur-[110px]" />
+              <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_50%_at_100%_0%,rgba(255,91,20,0.16),transparent_70%),radial-gradient(50%_45%_at_0%_100%,rgba(255,200,158,0.45),transparent_70%)]" />
               <div className="relative mx-auto grid max-w-6xl gap-5 px-4 pb-12 pt-5 md:grid-cols-[1.05fr_0.95fr] md:gap-x-14 md:gap-y-0 md:pb-24 md:pt-16">
                 <div className="md:self-end">
                   <p className="hidden items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-ink/70 shadow-sm ring-1 ring-ink/5 sm:inline-flex">
@@ -147,6 +145,7 @@ export default function Home() {
                       after={`/ia-commercant/${hero.slug}-apres.webp`}
                       alt={hero.title}
                       priority
+                      hint
                       className="aspect-[4/3] md:aspect-square"
                       sizes="(min-width: 768px) 520px, 92vw"
                     />
@@ -204,7 +203,7 @@ export default function Home() {
                 {others.map((e, i) => (
                   <li key={e.slug} className="w-[80%] shrink-0 snap-center md:w-auto">
                     <Reveal delay={i * 110} className="rounded-[28px] bg-white p-2.5 shadow-[0_20px_50px_-30px_rgba(18,18,18,0.35)] ring-1 ring-ink/5">
-                      <BeforeAfter before={`/ia-commercant/${e.slug}-avant.webp`} after={`/ia-commercant/${e.slug}-apres.webp`} alt={e.title} sizes="(min-width: 768px) 360px, 80vw" />
+                      <BeforeAfter before={`/ia-commercant/${e.slug}-avant.webp`} after={`/ia-commercant/${e.slug}-apres.webp`} alt={e.title} handleOnly sizes="(min-width: 768px) 360px, 80vw" />
                       <p className="px-2 pb-2 pt-3 text-sm text-ink/60">
                         <span className="font-bold text-ink">{e.title}.</span> {e.caption}
                       </p>
@@ -212,7 +211,7 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-2 text-center text-xs font-semibold text-ink/40 md:hidden">Faites défiler →</p>
+              <p className="mt-2 text-center text-xs font-semibold text-ink/40 md:hidden">Faites défiler → · glissez le rond pour comparer</p>
               <div className="mt-10 text-center">
                 <OrderButton />
               </div>
@@ -377,7 +376,7 @@ export default function Home() {
             {/* CTA FINAL */}
             <section className="mx-auto max-w-6xl px-4 py-16 md:py-24">
               <div className="relative overflow-hidden rounded-[36px] bg-flame px-6 py-12 text-center text-white sm:px-12 md:py-16">
-                <div aria-hidden className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-white/15 blur-3xl" />
+                <div aria-hidden className="absolute inset-0 bg-[radial-gradient(40%_60%_at_100%_0%,rgba(255,255,255,0.2),transparent_70%)]" />
                 <h2 className="relative mx-auto max-w-2xl text-3xl font-extrabold leading-tight sm:text-5xl">
                   Vos prochaines photos peuvent déjà <span className="font-[family-name:var(--font-serif)] font-normal italic">être les bonnes.</span>
                 </h2>

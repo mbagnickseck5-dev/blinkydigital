@@ -206,9 +206,9 @@ function OrderSheet({
 
   return (
     <div className="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={`Commander ${productName}`}>
-      <button type="button" aria-label="Fermer" onClick={onClose} className="sheet-fade absolute inset-0 cursor-default bg-ink/60 backdrop-blur-[2px]" />
-      <div className="sheet-up relative max-h-[94dvh] w-full max-w-md overflow-y-auto rounded-t-[28px] bg-cream text-ink shadow-2xl sm:rounded-[28px]">
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-ink/8 bg-cream/95 px-5 py-3.5 backdrop-blur">
+      <button type="button" aria-label="Fermer" onClick={onClose} className="sheet-fade absolute inset-0 cursor-default bg-ink/60" />
+      <div className="sheet-up relative max-h-[94dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-[28px] bg-cream text-ink shadow-2xl sm:rounded-[28px]">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-ink/8 bg-cream px-5 py-3.5">
           <div className="mx-auto h-1 w-10 rounded-full bg-ink/15 sm:hidden" aria-hidden />
           <button type="button" onClick={onClose} className="absolute right-3 top-2.5 grid h-9 w-9 place-items-center rounded-full text-ink/55 hover:bg-ink/5" aria-label="Fermer">
             <Icon name="x" className="h-5 w-5" />
@@ -269,7 +269,7 @@ function OrderSheet({
               <input ref={first} required minLength={2} maxLength={80} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={input} placeholder="Prénom et nom" aria-label="Prénom et nom" />
               <input type="email" required maxLength={160} autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} className={input} placeholder="Email (pour recevoir le guide)" aria-label="Email" />
               <div className="flex gap-2">
-                <select aria-label="Indicatif" value={phoneCountry} onChange={(e) => setCountry(e.target.value)} className={`${input} w-[34%] px-2 text-sm`}>
+                <select aria-label="Indicatif" value={phoneCountry} onChange={(e) => setCountry(e.target.value)} className={`${input} w-[36%] px-2`}>
                   {COUNTRIES.map(([c, l]) => (
                     <option key={c} value={c}>{l}</option>
                   ))}
@@ -335,19 +335,17 @@ export function StickyOrderBar({ label }: { label: string }) {
   }, []);
   return (
     <div
-      className={`fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-cream/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur transition-transform duration-300 md:hidden ${
+      className={`fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-cream px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.25)] transition-transform will-change-transform duration-300 md:hidden ${
         visible ? "translate-y-0" : "translate-y-full"
       }`}
     >
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
           <p className="truncate text-xs font-semibold text-ink/55">{label}</p>
-          <p className="flex items-baseline gap-2">
-            <span className="text-lg font-extrabold text-ink">{market.price}</span>
-            {market.compareAt && <span className="text-xs text-ink/50">puis {market.compareAt}</span>}
-          </p>
+          <p className="whitespace-nowrap text-lg font-extrabold leading-tight text-ink">{market.price}</p>
+          {market.compareAt && <p className="whitespace-nowrap text-[11px] text-ink/50">puis {market.compareAt} le 1er février</p>}
         </div>
-        <button type="button" onClick={open} className="rounded-full bg-flame px-6 py-3 font-extrabold text-white shadow-[0_8px_24px_-8px_rgba(255,91,20,0.8)]">
+        <button type="button" onClick={open} className="shrink-0 rounded-full bg-flame px-6 py-3 font-extrabold text-white shadow-[0_8px_24px_-8px_rgba(255,91,20,0.8)]">
           Je veux le guide
         </button>
       </div>
