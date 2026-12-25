@@ -26,7 +26,23 @@ const COUNTRIES: [string, string][] = [
 ];
 const MARKET_COUNTRY: Record<string, string> = { SN: "SN", MA: "MA", EU: "FR" };
 
-export function Checkout({ storeReady, testMode, promos }: { storeReady: boolean; testMode: boolean; promos: boolean }) {
+export function Checkout({
+  storeReady,
+  testMode,
+  promos,
+  product = "digital-cash",
+  included = INCLUDED,
+  closedHint,
+}: {
+  storeReady: boolean;
+  testMode: boolean;
+  promos: boolean;
+  /** Produit commandé (le serveur choisit le produit Chariow correspondant). */
+  product?: "digital-cash" | "ia-commercant";
+  included?: string[];
+  /** Lien proposé quand les commandes ne sont pas encore ouvertes (ex. WhatsApp). */
+  closedHint?: { label: string; href: string };
+}) {
   const { markets, market, setCode } = useMarket();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -111,7 +127,7 @@ export function Checkout({ storeReady, testMode, promos }: { storeReady: boolean
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ market: market.code, name, email, phone: { country: phoneCountry, number: phone }, promo: promoInfo ? promo : null, website: honeypot, ...readAttribution() }),
+        body: JSON.stringify({ market: market.code, product, name, email, phone: { country: phoneCountry, number: phone }, promo: promoInfo ? promo : null, website: honeypot, ...readAttribution() }),
       });
       const j = await res.json();
       if (!res.ok) throw new Error(j.error ?? "Une erreur est survenue.");
@@ -214,7 +230,7 @@ export function Checkout({ storeReady, testMode, promos }: { storeReady: boolean
         </div>
         <p className="mt-2 text-sm text-white/60">Paiement unique · accès immédiat après confirmation</p>
         <ul className="mt-7 space-y-3">
-          {INCLUDED.map((i) => (
+          {included.map((i) => (
             <li key={i} className="flex gap-3 text-[15px] text-white/85">
               <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-mint/15 text-mint">
                 <Icon name="check" className="h-3.5 w-3.5" />
@@ -328,7 +344,19 @@ export function Checkout({ storeReady, testMode, promos }: { storeReady: boolean
           {loading ? "Redirection vers le paiement…" : `Obtenir mon guide — ${promoInfo ? promoInfo.amount : market.price}`}
           {!loading && <Icon name="arrow" />}
         </button>
-        {!storeReady && <p className="mt-3 text-center text-sm text-navy/60">Les commandes ouvrent très bientôt.</p>}
+        {!storeReady && (
+          <p className="mt-3 text-center text-sm text-navy/60">
+            Les commandes en ligne ouvrent très bientôt.
+            {closedHint && (
+              <>
+                {" "}
+                <a href={closedHint.href} target="_blank" rel="noopener noreferrer" className="font-semibold text-violet underline">
+                  {closedHint.label}
+                </a>
+              </>
+            )}
+          </p>
+        )}
 
         <div className="mt-5 grid grid-cols-3 gap-2 text-center text-[11px] font-medium text-navy/60 sm:text-xs">
           <div className="flex flex-col items-center gap-1"><Icon name="lock" className="h-4 w-4 text-violet" />Paiement sécurisé</div>

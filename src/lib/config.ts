@@ -29,6 +29,8 @@ export const config = {
     pulseSecret: env("CHARIOW_PULSE_SECRET"),
     /** Identifiant public (ou slug) du produit sur Chariow. */
     productId: env("CHARIOW_PRODUCT_ID") ?? "prd_4xhavape",
+    /** Produit Chariow du guide « L'IA du commerçant » (les ventes restent fermées tant qu'il manque). */
+    productIdIA: env("CHARIOW_PRODUCT_ID_IA"),
     /** Facultatif : variantes de prix par marché, ex. "SN:pv_x,MA:pv_y,EU:pv_z". */
     priceVariants: Object.fromEntries(
       (env("CHARIOW_PRICE_VARIANTS") ?? "")
@@ -92,6 +94,16 @@ export const config = {
  */
 export function isDirectChariow(): boolean {
   return !isSupabaseConfigured() && config.paymentMode === "live" && Boolean(config.chariow.apiKey && config.chariow.productId);
+}
+
+/** Le guide « L'IA du commerçant » est vendu en vente directe Chariow uniquement. */
+export function isIaReady(): boolean {
+  return isDirectChariow() && Boolean(config.chariow.productIdIA);
+}
+
+/** Identifiants des produits Chariow vendus sur le site. */
+export function chariowProductIds(): string[] {
+  return [config.chariow.productId, config.chariow.productIdIA].filter((x): x is string => Boolean(x));
 }
 
 export function isSupabaseConfigured(): boolean {

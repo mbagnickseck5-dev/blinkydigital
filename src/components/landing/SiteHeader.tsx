@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-export function SiteHeader({ cta = true }: { cta?: boolean }) {
+export function SiteHeader({ cta = true, ctaHref = "/#commander" }: { cta?: boolean; ctaHref?: string }) {
   return (
     <header className="sticky top-0 z-40 border-b border-white/5 bg-navy-950/80 backdrop-blur-lg">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
@@ -16,9 +16,10 @@ export function SiteHeader({ cta = true }: { cta?: boolean }) {
           <Link href="/#apercu" className="hover:text-white">Aperçu</Link>
           <Link href="/#bonus" className="hover:text-white">Bonus</Link>
           <Link href="/#faq" className="hover:text-white">FAQ</Link>
+          <Link href="/ia-commercant" className="font-semibold text-mint hover:text-white">Guide IA commerçants</Link>
         </nav>
         {cta && (
-          <Link href="/#commander" className="rounded-xl bg-violet px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-violet/30 transition hover:bg-violet-400">
+          <Link href={ctaHref} className="rounded-xl bg-violet px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-violet/30 transition hover:bg-violet-400">
             Obtenir mon guide
           </Link>
         )}

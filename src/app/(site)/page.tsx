@@ -281,6 +281,44 @@ export default async function Home() {
           </div>
         </section>
 
+        {/* NOUVEAU GUIDE : L'IA DU COMMERÇANT */}
+        <section id="guide-ia" className="mx-auto max-w-6xl px-4 pt-20 md:pt-28">
+          <div className="grid items-center gap-8 overflow-hidden rounded-3xl border border-mint/25 bg-gradient-to-br from-navy-800 to-navy-950 p-6 sm:p-10 md:grid-cols-[0.55fr_1.45fr]">
+            <Image
+              src="/ia-commercant/couverture.webp"
+              alt="Couverture du guide L'IA du commerçant"
+              width={700}
+              height={991}
+              sizes="(min-width: 768px) 260px, 50vw"
+              className="mx-auto w-1/2 max-w-[260px] -rotate-2 rounded-xl border border-white/10 shadow-2xl shadow-black/60 md:w-full"
+            />
+            <div>
+              <p className="inline-flex items-center gap-2 rounded-full border border-mint/30 bg-mint/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-mint">
+                <span className="h-1.5 w-1.5 rounded-full bg-mint" /> Nouveau · Pour ceux qui vendent déjà
+              </p>
+              <h2 className="mt-4 text-3xl font-bold sm:text-4xl">L&apos;IA du commerçant</h2>
+              <p className="mt-3 text-white/75">
+                100 instructions prêtes à copier pour vos photos produits, vos pubs, vos vidéos et vos réponses WhatsApp. Différent des
+                prompts de DIGITAL CASH 2027 : ici, tout est pensé pour faire tourner une boutique en ligne au quotidien.
+              </p>
+              <ul className="mt-5 grid gap-2 text-sm text-white/80 sm:grid-cols-2">
+                {["Photos de téléphone → photos de boutique", "Réponses WhatsApp qui font avancer la vente", "Textes de pub et scripts vidéo", "Clients difficiles et promos des fêtes"].map((t) => (
+                  <li key={t} className="flex gap-2">
+                    <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-mint" />
+                    {t}
+                  </li>
+                ))}
+              </ul>
+              <a
+                href="/ia-commercant"
+                className="mt-7 inline-flex items-center gap-2 rounded-2xl bg-mint px-7 py-3.5 font-bold text-navy shadow-xl shadow-mint/20 transition hover:-translate-y-0.5"
+              >
+                Découvrir le guide <Icon name="arrow" />
+              </a>
+            </div>
+          </div>
+        </section>
+
         {/* FAQ */}
         <section id="faq" className="mx-auto max-w-3xl px-4 py-20 md:py-28">
           <p className="text-center text-sm font-semibold uppercase tracking-widest text-mint">FAQ</p>

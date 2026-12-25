@@ -6,6 +6,8 @@ export type CheckoutInput = {
   successUrl: string;
   cancelUrl: string;
   productName: string;
+  /** Produit chez le prestataire, si différent du produit par défaut (ex. guide IA sur Chariow). */
+  productId?: string;
   /** Téléphone du client (exigé par certains prestataires, ex. Chariow). */
   phone?: { number: string; country: string } | null;
 };

@@ -103,3 +103,74 @@ export const FAQ: { q: string; a: string }[] = [
     a: "Écrivez-nous avec l'adresse email utilisée lors de l'achat : nous vérifions la commande et vous renvoyons un nouveau lien de téléchargement.",
   },
 ];
+
+// ---------------------------------------------------------------------------
+// Deuxième produit : « L'IA du commerçant » (guide PDF de 44 pages, 100 instructions).
+
+export const IA_PRODUCT = {
+  slug: "ia-commercant",
+  name: "L'IA du commerçant",
+  pages: 44,
+  instructions: 100,
+  description:
+    "100 instructions prêtes à copier pour créer vos photos produits, vos textes de pub, vos vidéos et vos réponses WhatsApp avec l'IA. Guide PDF de 44 pages pour les commerçants en ligne d'Afrique francophone.",
+};
+
+/** Prix affichés du guide IA (le prix réellement payé est celui du produit Chariow). */
+export const IA_MARKETS: Market[] = [
+  { code: "SN", label: "Afrique", flag: "🌍", currency: "XOF", amount_minor: 5000, compare_at_minor: null, provider: "default", active: true, sort: 1 },
+  { code: "EU", label: "Europe", flag: "🇪🇺", currency: "EUR", amount_minor: 990, compare_at_minor: null, provider: "default", active: true, sort: 3 },
+];
+
+export const IA_INCLUDED = [
+  "Guide PDF de 44 pages",
+  "100 instructions prêtes à copier dans ChatGPT ou Gemini",
+  "Photos, fiches produits, pubs, vidéos, WhatsApp, service client",
+  "Calendrier des fêtes et promos, calcul des prix et du stock",
+  "Plan de 7 jours pour tout mettre en place",
+  "Exemples avant / après avec de vrais produits",
+];
+
+export const IA_CHAPTERS: { n: string; title: string; detail: string; range: string }[] = [
+  { n: "01", title: "Les bases", detail: "Les outils gratuits et la formule R.P.C.F pour que l'IA écrive comme vous.", range: "Méthode" },
+  { n: "02", title: "Photos produits", detail: "Fond propre, mise en scène, image fournisseur, photo portée, visuel de promo.", range: "N° 1 à 15" },
+  { n: "03", title: "Fiches produits", detail: "Descriptions WhatsApp et boutique, guide des tailles, catalogue.", range: "N° 16 à 25" },
+  { n: "04", title: "Textes de pubs", detail: "Accroches, pubs Facebook, Instagram et TikTok, ciblage, lecture des résultats.", range: "N° 26 à 40" },
+  { n: "05", title: "Vidéos courtes", detail: "30 idées par mois, accroches, scripts de 15 et 30 secondes, lives.", range: "N° 41 à 55" },
+  { n: "06", title: "WhatsApp", detail: "« C'est combien ? », relances, confirmations, statuts, listes de diffusion.", range: "N° 56 à 75" },
+  { n: "07", title: "Clients difficiles", detail: "« C'est cher », retards, colis refusés, avis négatifs, remboursements.", range: "N° 76 à 85" },
+  { n: "08", title: "Promos et fêtes", detail: "Korité, Tabaski, rentrée, fin d'année, Saint-Valentin, soldes.", range: "N° 86 à 95" },
+  { n: "09", title: "Organiser sa boutique", detail: "Prix et marge, stock, commandes, bilan du mois.", range: "N° 96 à 100" },
+  { n: "10", title: "Plan de 7 jours", detail: "Dans quel ordre tout mettre en place, et les 7 erreurs à éviter.", range: "Plan d'action" },
+];
+
+/** Exemples réels : photos de produits prises par Mbagnick, transformées avec les instructions du guide. */
+export const IA_EXAMPLES: { slug: string; title: string; caption: string }[] = [
+  { slug: "vitfe", title: "Crème en pot", caption: "Photo prise à la main au-dessus du sol → fond beige propre (instruction n°1)." },
+  { slug: "sac", title: "Sac bandoulière", caption: "Photo dans le plastique, au milieu du stock → sac seul sur fond gris (n°1)." },
+  { slug: "brosse", title: "Brosse à vapeur", caption: "Image chargée du fournisseur → brosse mise en scène (n°3)." },
+  { slug: "art", title: "Mallette de dessin", caption: "Détourage blanc → posée dans une chambre d'enfant (n°2)." },
+];
+
+export const IA_FAQ: { q: string; a: string }[] = [
+  {
+    q: "Faut-il payer un abonnement à une IA ?",
+    a: "Non. Toutes les instructions fonctionnent avec les versions gratuites de ChatGPT ou de Gemini, depuis un téléphone. Les versions gratuites ont des limites (par exemple un nombre d'images par jour) qui changent selon les outils.",
+  },
+  {
+    q: "C'est différent des 100 prompts de DIGITAL CASH 2027 ?",
+    a: "Oui. Les prompts de DIGITAL CASH 2027 servent à trouver et lancer une activité. L'IA du commerçant est réservé à ceux qui vendent déjà : photos produits, pubs, vidéos, WhatsApp et service client, avec des exemples pensés pour le commerce en Afrique (FCFA, Wave, Orange Money, paiement à la livraison).",
+  },
+  {
+    q: "Est-ce que l'IA va vendre à ma place ?",
+    a: "Non. L'IA vous fait gagner du temps et vous aide à présenter vos produits de façon plus professionnelle. Les ventes dépendent de votre produit, de votre prix et de votre service. Aucun résultat n'est garanti.",
+  },
+  {
+    q: "Comment je reçois le guide ?",
+    a: "Après le paiement, vous recevez le PDF par email (pensez à vérifier vos spams). Il se lit sur téléphone, tablette ou ordinateur.",
+  },
+  {
+    q: "Je ne suis pas à l'aise avec la technologie, est-ce pour moi ?",
+    a: "Oui. Chaque instruction se copie-colle : vous remplacez seulement ce qui est écrit [entre crochets] par vos informations (produit, prix, quartier). Le chapitre 1 explique tout depuis le début.",
+  },
+];

@@ -1,12 +1,12 @@
-const NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "221771040233";
+export const NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "221771040233";
 const TEXT = "Bonjour, j'ai une question sur l'ebook DIGITAL CASH 2027.";
 
 /** Bouton flottant WhatsApp pour les questions avant achat. */
-export function WhatsAppButton() {
+export function WhatsAppButton({ text = TEXT }: { text?: string }) {
   if (!NUMBER) return null;
   return (
     <a
-      href={`https://wa.me/${NUMBER}?text=${encodeURIComponent(TEXT)}`}
+      href={`https://wa.me/${NUMBER}?text=${encodeURIComponent(text)}`}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Poser une question sur WhatsApp"

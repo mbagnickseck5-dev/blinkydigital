@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useMarket } from "./MarketContext";
 
 /** Barre d'achat fixe sur mobile ; masquée quand le formulaire de commande est visible. */
-export function StickyCta() {
+export function StickyCta({ label = "DIGITAL CASH 2027" }: { label?: string }) {
   const { market } = useMarket();
   const [visible, setVisible] = useState(false);
 
@@ -34,7 +34,7 @@ export function StickyCta() {
     >
       <div className="flex items-center gap-3">
         <div className="min-w-0">
-          <p className="truncate text-xs text-white/60">DIGITAL CASH 2027 · {market.label}</p>
+          <p className="truncate text-xs text-white/60">{label} · {market.label}</p>
           <p className="font-display text-lg font-bold">{market.price}</p>
         </div>
         <a href="#commander" className="ml-auto shrink-0 whitespace-nowrap rounded-xl bg-violet px-5 py-3 text-center font-bold text-white shadow-lg shadow-violet/40">
