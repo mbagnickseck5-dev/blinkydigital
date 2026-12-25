@@ -19,9 +19,8 @@ export function SiteFooter() {
           </nav>
         </div>
         <p className="mt-10 max-w-3xl text-xs leading-relaxed text-white/40">
-          DIGITAL CASH 2027 et L&apos;IA du commerçant sont des guides pédagogiques. Aucun revenu, niveau de ventes ou résultat
-          n&apos;est garanti : toute activité comporte des coûts, des incertitudes et un risque de perte. Les études de cas de
-          DIGITAL CASH 2027 sont fictives et servent à expliquer les méthodes. Ces guides ne remplacent pas un conseil juridique,
+          L&apos;IA du commerçant est un guide pédagogique. Aucun revenu, niveau de ventes ou résultat n&apos;est garanti : toute
+          activité comporte des coûts, des incertitudes et un risque de perte. Ce guide ne remplace pas un conseil juridique,
           comptable ou fiscal.
         </p>
         <p className="mt-4 text-xs text-white/40">© {new Date().getFullYear()} Blinky Academy. Tous droits réservés.</p>

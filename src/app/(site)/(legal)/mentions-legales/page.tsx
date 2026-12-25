@@ -17,7 +17,7 @@ export default function Page() {
       <h2>Hébergement</h2>
       <p>Netlify, Inc., San Francisco, Californie, États-Unis — netlify.com</p>
       <h2>Propriété intellectuelle</h2>
-      <p>La marque Blinky Academy, le logo, l&apos;ebook DIGITAL CASH 2027 et les contenus du site sont protégés.</p>
+      <p>La marque Blinky Academy, le logo, les guides (dont L&apos;IA du commerçant) et les contenus du site sont protégés.</p>
     </LegalPage>
   );
 }

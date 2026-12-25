@@ -7,7 +7,7 @@ export default function Page() {
   return (
     <LegalPage title="Conditions générales de vente" updated="décembre 2026">
       <p>
-        Les présentes conditions régissent la vente de l&apos;ebook <strong>DIGITAL CASH 2027</strong> (ci-après « le Produit ») par{" "}
+        Les présentes conditions régissent la vente des guides numériques de Blinky Academy, dont <strong>L&apos;IA du commerçant</strong> (ci-après « le Produit ») par{" "}
         <Todo>raison sociale, forme juridique, adresse, numéro d&apos;immatriculation (NINEA / RCCM / SIRET…)</Todo>, exerçant sous la marque
         Blinky Academy (ci-après « le Vendeur »).
       </p>

@@ -159,7 +159,7 @@ export const IA_FAQ: { q: string; a: string }[] = [
   },
   {
     q: "C'est différent des 100 prompts de DIGITAL CASH 2027 ?",
-    a: "Oui. Les prompts de DIGITAL CASH 2027 servent à trouver et lancer une activité. L'IA du commerçant est réservé à ceux qui vendent déjà : photos produits, pubs, vidéos, WhatsApp et service client, avec des exemples pensés pour le commerce en Afrique (FCFA, Wave, Orange Money, paiement à la livraison).",
+    a: "Oui. Les prompts de DIGITAL CASH 2027 servaient à trouver et lancer une activité. L'IA du commerçant est réservé à ceux qui vendent déjà : photos produits, pubs, vidéos, WhatsApp et service client, avec des exemples pensés pour le commerce en Afrique (FCFA, Wave, Orange Money, paiement à la livraison).",
   },
   {
     q: "Est-ce que l'IA va vendre à ma place ?",

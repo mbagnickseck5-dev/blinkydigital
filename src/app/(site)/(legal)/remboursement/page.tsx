@@ -7,7 +7,7 @@ export default function Page() {
   return (
     <LegalPage title="Politique de remboursement" updated="décembre 2026">
       <p>
-        DIGITAL CASH 2027 est un produit numérique livré immédiatement après le paiement. <Todo>votre politique : par exemple
+        L&apos;IA du commerçant est un produit numérique livré immédiatement après le paiement. <Todo>votre politique : par exemple
         remboursement sous X jours si le fichier n&apos;a pas pu être téléchargé, ou aucun remboursement après téléchargement</Todo>.
       </p>
       <h2>Problème de téléchargement</h2>
