@@ -3,7 +3,7 @@ import { Instrument_Serif } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import { PlatformFooter } from "@/components/PlatformFooter";
-import { BuyButton, CuisineViewContent, StickyBuy } from "@/components/cuisine/BuyButton";
+import { BuyButton, ChariowWidget, CuisineViewContent, StickyBuy, WA_ORDER } from "@/components/cuisine/BuyButton";
 import { Reveal } from "@/components/ia/Reveal";
 import { WhatsAppButton } from "@/components/landing/WhatsAppButton";
 
@@ -78,13 +78,20 @@ export default function CuisineBusinessPage() {
                 Pour chaque business : <strong className="text-white">la recette, ce qu&apos;il faut acheter, le coût de revient et le prix de vente en FCFA</strong>. Tu sais
                 combien ça coûte et combien ça peut rapporter avant de te lancer.
               </p>
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <BuyButton />
-                <a href="/cuisine-business-2027/extrait-gratuit-cuisine-business-2027.pdf" className="text-sm font-semibold text-white/70 underline-offset-4 hover:text-white hover:underline">
-                  Lire l&apos;extrait gratuit (3 fiches)
-                </a>
+              <div id="commander" className="mt-7 scroll-mt-24 rounded-3xl bg-white p-4 text-[#0B0B0B] shadow-[0_30px_80px_-30px_rgba(212,175,55,0.6)] sm:max-w-md">
+                <div className="flex items-baseline justify-between px-1 pb-3">
+                  <p className="font-extrabold">Guide PDF + Excel</p>
+                  <p className="text-xl font-extrabold">2 500 FCFA</p>
+                </div>
+                <ChariowWidget />
+                <p className="px-1 pt-3 text-xs text-[#0B0B0B]/55">
+                  Paiement Mobile Money ou carte, reçu par e-mail juste après le paiement. Un souci ?{" "}
+                  <a href={WA_ORDER} target="_blank" rel="noopener noreferrer" className="font-semibold underline">Commande sur WhatsApp</a>.
+                </p>
               </div>
-              <p className="mt-4 text-xs text-white/45">Paiement Mobile Money (Wave, Orange Money…) ou carte. Reçu par e-mail juste après le paiement.</p>
+              <a href="/cuisine-business-2027/extrait-gratuit-cuisine-business-2027.pdf" className="mt-4 inline-block text-sm font-semibold text-white/70 underline-offset-4 hover:text-white hover:underline">
+                Lire l&apos;extrait gratuit (3 fiches)
+              </a>
             </div>
             <div className="relative mx-auto w-full max-w-md">
               <Image
