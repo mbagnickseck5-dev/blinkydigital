@@ -2,7 +2,9 @@
 
 import { usePathname } from "next/navigation";
 
-/** L'accueil (L'IA du commerçant) a son propre pied de page clair : on n'y affiche pas celui des autres pages. */
+/** Pages qui ont leur propre pied de page (accueil catalogue et pages produits) : on n'y affiche pas celui des autres pages. */
+const OWN_FOOTER = ["/", "/ia-commercant", "/cuisine-business-2027"];
+
 export function FooterUnlessHome({ children }: { children: React.ReactNode }) {
-  return usePathname() === "/" ? null : <>{children}</>;
+  return OWN_FOOTER.includes(usePathname()) ? null : <>{children}</>;
 }
