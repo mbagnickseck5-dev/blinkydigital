@@ -11,7 +11,7 @@ export const WA_ECA = `https://wa.me/${NUMBER}?text=${encodeURIComponent("Bonjou
 export const WA_ECA_BUSINESS = `https://wa.me/${NUMBER}?text=${encodeURIComponent("Bonjour, je veux être prévenu(e) de l'ouverture de l'offre Business E-COMMERCE AFRICA 2027.")}`;
 
 /** Bouton d'achat : ouvre le formulaire (nom, e-mail, téléphone) puis le paiement Chariow. */
-export function EcaBuyButton({ children = `Je veux la méthode · ${ECA_PRICE}`, className = "", dark = false }: { children?: React.ReactNode; className?: string; dark?: boolean }) {
+export function EcaBuyButton({ children = "Je commence maintenant", className = "", dark = false }: { children?: React.ReactNode; className?: string; dark?: boolean }) {
   const { open } = useOrder();
   return (
     <button

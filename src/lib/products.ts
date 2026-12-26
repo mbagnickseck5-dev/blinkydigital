@@ -30,7 +30,7 @@ export const PRODUCTS: CatalogProduct[] = [
     imageAlt: "Couverture de l'ebook E-COMMERCE AFRICA 2027",
     tag: "Premium",
     // Caché de l'accueil tant que le produit Chariow n'est pas créé et validé par Mbagnick.
-    visible: false,
+    visible: true,
   },
   {
     slug: "cuisine-business-2027",
