@@ -6,21 +6,16 @@ import { PlatformFooter } from "@/components/PlatformFooter";
 import {
   BuyButton,
   CuisineViewContent,
-  LaunchBanner,
+  UrgencyBanner,
   StickyBuy,
   WA_ORDER,
 } from "@/components/cuisine/BuyButton";
-import { Countdown } from "@/components/ia/Countdown";
 import { OrderProvider } from "@/components/ia/Order";
 import {
   MarketProvider,
   type PublicMarket,
 } from "@/components/landing/MarketContext";
-import {
-  CUISINE_LAUNCH_END,
-  CUISINE_MARKETS,
-  CUISINE_PRODUCT,
-} from "@/lib/catalog";
+import { CUISINE_MARKETS, CUISINE_PRODUCT } from "@/lib/catalog";
 import { isDirectChariow } from "@/lib/config";
 import { Reveal } from "@/components/ia/Reveal";
 import { WhatsAppButton } from "@/components/landing/WhatsAppButton";
@@ -170,16 +165,7 @@ const FAQ = [
   ],
 ];
 
-/** Page régénérée chaque minute : le bandeau de lancement disparaît après la date de fin. */
-export const revalidate = 60;
-
-/** Prix de lancement encore en cours ? */
-function launchRunning() {
-  return Date.now() < new Date(CUISINE_LAUNCH_END).getTime();
-}
-
 export default function CuisineBusinessPage() {
-  const launch = launchRunning();
   const markets: PublicMarket[] = CUISINE_MARKETS.map((m) => ({
     code: m.code,
     label: m.label,
@@ -202,7 +188,7 @@ export default function CuisineBusinessPage() {
             className={`${serif.variable} min-h-screen bg-[#0B0B0B] text-white`}
           >
             <CuisineViewContent />
-            {launch && <LaunchBanner end={CUISINE_LAUNCH_END} />}
+            <UrgencyBanner />
 
             <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0B0B0B]/90 backdrop-blur-lg">
               <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
@@ -264,26 +250,9 @@ export default function CuisineBusinessPage() {
                     >
                       <div className="flex items-baseline justify-between px-1 pb-1">
                         <p className="font-extrabold">Guide PDF + Excel</p>
-                        <p className="text-xl font-extrabold">
-                          {launch && (
-                            <span className="mr-2 text-sm font-semibold text-[#0B0B0B]/40 line-through">
-                              3 500
-                            </span>
-                          )}
-                          2 500 FCFA
-                        </p>
+                        <p className="text-xl font-extrabold">2 500 FCFA</p>
                       </div>
-                      {launch && (
-                        <div className="mb-3 mt-2 rounded-2xl bg-[#0B0B0B] px-3 py-2.5 text-white">
-                          <p className="text-center text-[11px] font-bold uppercase tracking-wider text-[#D4AF37]">
-                            Le prix passe à 3 500 FCFA dans
-                          </p>
-                          <Countdown
-                            end={CUISINE_LAUNCH_END}
-                            className="mt-2 justify-center [&>div]:min-w-[56px] [&>div]:py-1.5"
-                          />
-                        </div>
-                      )}
+                      <div className="mb-3 mt-2" />
                       <BuyButton className="w-full">
                         Acheter maintenant
                       </BuyButton>
@@ -465,13 +434,6 @@ export default function CuisineBusinessPage() {
                     beignets s&apos;y vendent bien. C&apos;est maintenant
                     qu&apos;il faut tester tes recettes et tes prix.
                   </p>
-                  {launch && (
-                    <p className="mt-4 text-sm font-extrabold">
-                      Prix de lancement : fin dans{" "}
-                      <Countdown end={CUISINE_LAUNCH_END} compact />, ensuite 3
-                      500 FCFA.
-                    </p>
-                  )}
                   <BuyButton dark className="mt-6">
                     Acheter maintenant · 2 500 FCFA
                   </BuyButton>
@@ -483,7 +445,7 @@ export default function CuisineBusinessPage() {
               dark
               note="Cuisine Business 2027 est un guide pédagogique. Les prix et bénéfices sont des estimations et ne garantissent aucun revenu. Respecte les règles d'hygiène et les règles locales sur la vente d'aliments."
             />
-            <StickyBuy end={CUISINE_LAUNCH_END} />
+            <StickyBuy />
             <WhatsAppButton text="Bonjour, j'ai une question sur le guide « Cuisine Business 2027 »." />
           </div>
         </OrderProvider>

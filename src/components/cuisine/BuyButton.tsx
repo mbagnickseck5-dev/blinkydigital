@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Countdown } from "@/components/ia/Countdown";
 import { useOrder } from "@/components/ia/Order";
 import { NUMBER } from "@/components/landing/WhatsAppButton";
 import { track } from "@/lib/track";
@@ -40,17 +39,17 @@ export function CuisineViewContent() {
   return null;
 }
 
-/** Bandeau d'urgence en haut de page : fin du prix de lancement, avec compte à rebours. */
-export function LaunchBanner({ end }: { end: string }) {
+/** Bandeau en haut de page : accès immédiat + Ramadan qui approche (sans fausse rareté). */
+export function UrgencyBanner() {
   return (
     <div className="bg-[#D4AF37] px-3 py-2 text-center text-[13px] font-bold leading-snug text-[#0B0B0B]">
-      🔥 Prix de lancement 2 500 FCFA, puis 3 500 FCFA le 1er janvier. Fin dans <Countdown end={end} compact />
+      🌙 Ramadan 2027 arrive début février : prépare tes produits maintenant.
     </div>
   );
 }
 
 /** Barre d'achat fixe en bas de l'écran sur mobile, après le premier écran. */
-export function StickyBuy({ end }: { end: string }) {
+export function StickyBuy() {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     const hero = document.getElementById("commander");
@@ -68,11 +67,9 @@ export function StickyBuy({ end }: { end: string }) {
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0 text-white">
           <p className="text-lg font-extrabold leading-tight">
-            2 500 FCFA <span className="text-xs font-semibold text-white/45 line-through">3 500</span>
+            2 500 FCFA
           </p>
-          <p className="truncate text-[11px] text-[#D4AF37]">
-            Fin dans <Countdown end={end} compact />
-          </p>
+          <p className="truncate text-[11px] text-[#D4AF37]">Accès immédiat par e-mail</p>
         </div>
         <BuyButton className="shrink-0 !px-5 !py-3 !text-sm">Acheter maintenant</BuyButton>
       </div>

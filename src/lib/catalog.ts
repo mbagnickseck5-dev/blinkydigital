@@ -127,13 +127,11 @@ export const IA_MARKETS: Market[] = [
  */
 export const IA_LAUNCH_END = "2027-01-31T23:59:59Z";
 
-/** Guide « Cuisine Business 2027 » : produit Chariow à 2 500 FCFA (prix de lancement). */
+/** Guide « Cuisine Business 2027 » : produit Chariow à 2 500 FCFA . */
 export const CUISINE_PRODUCT = { slug: "cuisine-business-2027", name: "Cuisine Business 2027" };
 export const CUISINE_MARKETS: Market[] = [
-  { code: "SN", label: "Afrique", flag: "🌍", currency: "XOF", amount_minor: 2500, compare_at_minor: 3500, provider: "default", active: true, sort: 1 },
+  { code: "SN", label: "Afrique", flag: "🌍", currency: "XOF", amount_minor: 2500, compare_at_minor: null, provider: "default", active: true, sort: 1 },
 ];
-/** Fin du prix de lancement du guide cuisine : passer ensuite le produit Chariow à 3 500 FCFA. */
-export const CUISINE_LAUNCH_END = "2026-12-31T23:59:59Z";
 
 export const IA_INCLUDED = [
   "Guide PDF de 44 pages",
