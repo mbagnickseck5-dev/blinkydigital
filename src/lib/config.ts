@@ -32,6 +32,8 @@ export const config = {
     /** Produit Chariow du guide « L'IA du commerçant » (les ventes restent fermées tant qu'il manque). */
     productIdIA: env("CHARIOW_PRODUCT_ID_IA") ?? "prd_eo2qor8c",
     productIdCuisine: env("CHARIOW_PRODUCT_ID_CUISINE") ?? "prd_v00oc735",
+    /** Produit Chariow « E-COMMERCE AFRICA 2027 » (offre Standard). Ventes fermées tant qu'il manque. */
+    productIdEca: env("CHARIOW_PRODUCT_ID_ECA"),
     /** Facultatif : variantes de prix par marché, ex. "SN:pv_x,MA:pv_y,EU:pv_z". */
     priceVariants: Object.fromEntries(
       (env("CHARIOW_PRICE_VARIANTS") ?? "")
@@ -102,9 +104,14 @@ export function isIaReady(): boolean {
   return isDirectChariow() && Boolean(config.chariow.productIdIA);
 }
 
+/** « E-COMMERCE AFRICA 2027 » : vente directe Chariow, ouverte dès que CHARIOW_PRODUCT_ID_ECA est réglé. */
+export function isEcaReady(): boolean {
+  return isDirectChariow() && Boolean(config.chariow.productIdEca);
+}
+
 /** Identifiants des produits Chariow vendus sur le site. */
 export function chariowProductIds(): string[] {
-  return [config.chariow.productId, config.chariow.productIdIA, config.chariow.productIdCuisine].filter((x): x is string => Boolean(x));
+  return [config.chariow.productId, config.chariow.productIdIA, config.chariow.productIdCuisine, config.chariow.productIdEca].filter((x): x is string => Boolean(x));
 }
 
 export function isSupabaseConfigured(): boolean {

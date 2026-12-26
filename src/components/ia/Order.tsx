@@ -16,7 +16,7 @@ const COUNTRIES: [string, string][] = [
 const MARKET_COUNTRY: Record<string, string> = { SN: "SN", EU: "FR" };
 
 /** Produits vendus par ce formulaire (même route /api/checkout, produit Chariow différent). */
-export type OrderProduct = "ia-commercant" | "cuisine-business-2027";
+export type OrderProduct = "ia-commercant" | "cuisine-business-2027" | "ecommerce-africa-2027";
 
 type OrderCtx = { open: () => void };
 const Ctx = createContext<OrderCtx | null>(null);
