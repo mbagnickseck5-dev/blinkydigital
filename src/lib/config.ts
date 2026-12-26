@@ -30,7 +30,7 @@ export const config = {
     /** Identifiant public (ou slug) du produit sur Chariow. */
     productId: env("CHARIOW_PRODUCT_ID") ?? "prd_4xhavape",
     /** Produit Chariow du guide « L'IA du commerçant » (les ventes restent fermées tant qu'il manque). */
-    productIdIA: env("CHARIOW_PRODUCT_ID_IA"),
+    productIdIA: env("CHARIOW_PRODUCT_ID_IA") ?? "prd_eo2qor8c",
     /** Facultatif : variantes de prix par marché, ex. "SN:pv_x,MA:pv_y,EU:pv_z". */
     priceVariants: Object.fromEntries(
       (env("CHARIOW_PRICE_VARIANTS") ?? "")
