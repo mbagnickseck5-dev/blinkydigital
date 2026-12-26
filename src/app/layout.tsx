@@ -9,7 +9,7 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "L'IA du commerçant — 100 instructions pour vendre avec l'IA | Blinky Academy",
+    default: "Blinky Digital — guides pratiques pour lancer et développer ton business | Blinky Academy",
     template: "%s | Blinky Academy",
   },
   description:

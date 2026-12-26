@@ -2,7 +2,7 @@
 // Événements marketing côté navigateur. Ne fait rien tant que le visiteur n'a pas accepté
 // (si le consentement est requis) : les événements sont mis en file puis envoyés après accord.
 
-type Params = { value?: number; currency?: string; eventId?: string; contentName?: string };
+type Params = { value?: number; currency?: string; eventId?: string; contentName?: string; contentId?: string };
 type Fn = (...args: unknown[]) => void;
 type W = Window & { fbq?: Fn; ttq?: { track: Fn; page: Fn }; gtag?: Fn; __dcReady?: boolean; __dcQueue?: [string, Params][] };
 
@@ -25,18 +25,20 @@ const PRODUCT_NAME = "L'IA du commerçant";
 
 function send(name: string, p: Params) {
   const w = window as W;
-  const content = { content_ids: [PRODUCT_ID], content_type: "product", content_name: p.contentName ?? PRODUCT_NAME };
+  const id = p.contentId ?? PRODUCT_ID;
+  const pname = p.contentName ?? PRODUCT_NAME;
+  const content = { content_ids: [id], content_type: "product", content_name: pname };
   const money = p.value !== undefined ? { value: p.value, currency: p.currency } : {};
   w.fbq?.("track", META[name], { ...content, ...money }, p.eventId ? { eventID: p.eventId } : undefined);
   w.ttq?.track(TIKTOK[name], {
-    contents: [{ content_id: PRODUCT_ID, content_type: "product", content_name: PRODUCT_NAME }],
+    contents: [{ content_id: id, content_type: "product", content_name: pname }],
     ...money,
     ...(p.eventId ? { event_id: p.eventId } : {}),
   });
   w.gtag?.("event", GA[name], {
     ...money,
     ...(p.eventId ? { transaction_id: p.eventId } : {}),
-    items: [{ item_id: PRODUCT_ID, item_name: PRODUCT_NAME, price: p.value, quantity: 1 }],
+    items: [{ item_id: id, item_name: pname, price: p.value, quantity: 1 }],
   });
 }
 
