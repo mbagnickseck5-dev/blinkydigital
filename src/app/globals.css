@@ -133,3 +133,17 @@ details > summary::-webkit-details-marker { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .cta-shine, .marquee, .sheet-up, .sheet-fade { animation: none; }
 }
+
+/* Boutons « Acheter maintenant » du guide cuisine : légère pulsation dorée. */
+.buy-pulse { animation: buy-pulse 2.2s ease-in-out infinite; }
+@keyframes buy-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.55), 0 18px 50px -18px rgba(212, 175, 55, 0.9); transform: scale(1); }
+  50% { box-shadow: 0 0 0 12px rgba(212, 175, 55, 0), 0 18px 50px -18px rgba(212, 175, 55, 0.9); transform: scale(1.03); }
+}
+/* Formulaire de commande aux couleurs or/noir (même composant que le guide IA). */
+.accent-gold { --color-flame: #d4af37; --color-flame-600: #c29d2a; }
+.accent-gold .bg-flame { color: #0b0b0b; box-shadow: 0 10px 30px -8px rgba(212, 175, 55, 0.7); }
+.accent-gold .text-flame { color: #9a7b14; }
+@media (prefers-reduced-motion: reduce) {
+  .buy-pulse { animation: none; }
+}

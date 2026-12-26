@@ -15,6 +15,9 @@ const COUNTRIES: [string, string][] = [
 ];
 const MARKET_COUNTRY: Record<string, string> = { SN: "SN", EU: "FR" };
 
+/** Produits vendus par ce formulaire (même route /api/checkout, produit Chariow différent). */
+export type OrderProduct = "ia-commercant" | "cuisine-business-2027";
+
 type OrderCtx = { open: () => void };
 const Ctx = createContext<OrderCtx | null>(null);
 
@@ -33,11 +36,13 @@ export function OrderProvider({
   ready,
   productName,
   closedHint,
+  product = "ia-commercant",
 }: {
   children: React.ReactNode;
   ready: boolean;
   productName: string;
   closedHint?: { label: string; href: string };
+  product?: OrderProduct;
 }) {
   const [isOpen, setOpen] = useState(false);
   const open = useCallback(() => setOpen(true), []);
@@ -60,7 +65,7 @@ export function OrderProvider({
   return (
     <Ctx.Provider value={{ open }}>
       {children}
-      {isOpen && <OrderSheet onClose={() => setOpen(false)} ready={ready} productName={productName} closedHint={closedHint} />}
+      {isOpen && <OrderSheet onClose={() => setOpen(false)} ready={ready} productName={productName} closedHint={closedHint} product={product} />}
     </Ctx.Provider>
   );
 }
@@ -88,12 +93,15 @@ function OrderSheet({
   ready,
   productName,
   closedHint,
+  product,
 }: {
   onClose: () => void;
   ready: boolean;
   productName: string;
   closedHint?: { label: string; href: string };
+  product: OrderProduct;
 }) {
+  const content = { contentId: product, contentName: productName };
   const { markets, market, setCode } = useMarket();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -112,7 +120,7 @@ function OrderSheet({
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     const t = setTimeout(() => first.current?.focus({ preventScroll: true }), 250);
-    track("AddToCart", { value: market.value, currency: market.currency });
+    track("AddToCart", { ...content, value: market.value, currency: market.currency });
     return () => {
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKey);
@@ -169,7 +177,7 @@ function OrderSheet({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           market: market.code,
-          product: "ia-commercant",
+          product,
           name,
           email,
           phone: { country: phoneCountry, number: phone },
@@ -180,7 +188,7 @@ function OrderSheet({
       });
       const j = await res.json();
       if (!res.ok) throw new Error(j.error ?? "Une erreur est survenue.");
-      track("InitiateCheckout", { value: market.value, currency: market.currency, eventId: `ic-${j.orderId}` });
+      track("InitiateCheckout", { ...content, value: market.value, currency: market.currency, eventId: `ic-${j.orderId}` });
       localStorage.setItem("dc_last_order", JSON.stringify({ id: j.orderId, key: j.accessKey }));
       if (j.embed && win && !win.closed) {
         win.location.href = j.checkoutUrl;
