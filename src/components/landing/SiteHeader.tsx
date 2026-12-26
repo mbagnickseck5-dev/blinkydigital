@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-export function SiteHeader({ cta = true }: { cta?: boolean }) {
+export function SiteHeader({ cta = true, ctaHref = "/#commander", nav = true }: { cta?: boolean; ctaHref?: string; nav?: boolean }) {
   return (
     <header className="sticky top-0 z-40 border-b border-white/5 bg-navy-950/80 backdrop-blur-lg">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
@@ -11,14 +11,15 @@ export function SiteHeader({ cta = true }: { cta?: boolean }) {
             BLINKY <span className="text-mint">ACADEMY</span>
           </span>
         </Link>
-        <nav className="hidden items-center gap-7 text-sm text-white/70 md:flex">
-          <Link href="/#programme" className="hover:text-white">Programme</Link>
-          <Link href="/#apercu" className="hover:text-white">Aperçu</Link>
-          <Link href="/#bonus" className="hover:text-white">Bonus</Link>
-          <Link href="/#faq" className="hover:text-white">FAQ</Link>
-        </nav>
+        {nav && (
+          <nav className="hidden items-center gap-7 text-sm text-white/70 md:flex">
+            <Link href="/#exemples" className="hover:text-white">Exemples</Link>
+            <Link href="/#programme" className="hover:text-white">Le guide</Link>
+            <Link href="/#faq" className="hover:text-white">FAQ</Link>
+          </nav>
+        )}
         {cta && (
-          <Link href="/#commander" className="rounded-xl bg-violet px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-violet/30 transition hover:bg-violet-400">
+          <Link href={ctaHref} className="rounded-xl bg-violet px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-violet/30 transition hover:bg-violet-400">
             Obtenir mon guide
           </Link>
         )}

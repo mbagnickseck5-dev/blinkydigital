@@ -11,8 +11,14 @@
   --color-violet-600: #5440c4;
   --color-mint: #69f0ce;
   --color-mint-600: #3fd9b2;
-  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #121212;
+  --color-cream: #fbf8f3;
+  --color-sand: #f3ece1;
+  --color-flame: #ff5b14;
+  --color-flame-600: #e64a06;
+  --color-leaf: #0f8a5f;
+  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
@@ -102,3 +108,28 @@ h1, h2, h3, h4 {
 
 details > summary { list-style: none; }
 details > summary::-webkit-details-marker { display: none; }
+
+/* --- Page L'IA du commerçant ------------------------------------------- */
+@property --pos {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+.cta-shine {
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.38) 48%, transparent 66%);
+  transform: translateX(-120%);
+  animation: cta-shine 3.2s ease-in-out infinite;
+}
+@keyframes cta-shine {
+  0%, 55% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+.sheet-up { animation: sheet-up 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.sheet-fade { animation: sheet-fade 0.25s ease-out; }
+@keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sheet-fade { from { opacity: 0; } to { opacity: 1; } }
+.marquee { animation: marquee 28s linear infinite; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .cta-shine, .marquee, .sheet-up, .sheet-fade { animation: none; }
+}

@@ -25,6 +25,13 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [{ source: "/formation", destination: "/formation/index.html" }];
   },
+  // Anciennes adresses : la page du guide IA et l'ebook DIGITAL CASH 2027 (retiré de la vente) mènent à l'accueil.
+  async redirects() {
+    return [
+      { source: "/ia-commercant", destination: "/", permanent: true },
+      { source: "/digital-cash-2027", destination: "/", permanent: false },
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

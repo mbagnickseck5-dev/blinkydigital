@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { config, isDirectChariow, isSupabaseConfigured } from "@/lib/config";
+import { config, isDirectChariow, isIaReady, isSupabaseConfigured } from "@/lib/config";
 import { createDirectCheckout } from "@/lib/direct-chariow";
-import { PRODUCT } from "@/lib/catalog";
+import { IA_MARKETS, IA_PRODUCT, PRODUCT } from "@/lib/catalog";
 import { providerForMarket } from "@/lib/payments";
 import { CheckoutRefusedError } from "@/lib/payments/types";
 import { normalizePromo, PromoError, quote } from "@/lib/pricing";
@@ -13,6 +13,7 @@ const str = (max: number) => z.string().trim().max(max);
 
 const Body = z.object({
   market: str(8),
+  product: z.enum(["digital-cash", "ia-commercant"]).optional(),
   name: str(80).min(2, "Indiquez votre nom."),
   email: z.string().trim().toLowerCase().email("Adresse email invalide.").max(160),
   phone: z
@@ -62,6 +63,38 @@ export async function POST(req: NextRequest) {
   const phoneDigits = b.phone ? b.phone.number.replace(/\D/g, "") : "";
   if (b.phone && (phoneDigits.length < 6 || phoneDigits.length > 15)) return fail("Numéro de téléphone invalide.");
   const phone = b.phone && phoneDigits ? { country: b.phone.country, number: nationalNumber(phoneDigits, b.phone.country) } : null;
+
+  if (b.product === "ia-commercant") {
+    // Guide « L'IA du commerçant » : vente directe Chariow uniquement (Chariow livre le PDF).
+    if (!isIaReady()) return fail("Les commandes du guide IA ouvrent très bientôt. Écrivez-nous sur WhatsApp.", 503);
+    const iaMarket = IA_MARKETS.find((m) => m.code === b.market && m.active);
+    if (!iaMarket) return fail("Marché indisponible.");
+    if (!phone) return fail("Indiquez votre numéro de téléphone.");
+    try {
+      const d = await createDirectCheckout({
+        market: iaMarket,
+        name: b.name,
+        email: b.email,
+        phone,
+        ip: (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim(),
+        productId: config.chariow.productIdIA,
+        productName: IA_PRODUCT.name,
+      });
+      return NextResponse.json({
+        orderId: d.saleId,
+        accessKey: d.key,
+        checkoutUrl: d.url,
+        test: false,
+        embed: d.embeddable,
+        value: iaMarket.amount_minor,
+        currency: iaMarket.currency,
+      });
+    } catch (e) {
+      if (e instanceof CheckoutRefusedError) return fail(e.message, 409);
+      console.error("Chariow (guide IA)", e);
+      return fail("Le prestataire de paiement ne répond pas. Réessayez dans un instant.", 502);
+    }
+  }
 
   const market = await getMarket(b.market);
   if (!market) return fail("Marché indisponible.");

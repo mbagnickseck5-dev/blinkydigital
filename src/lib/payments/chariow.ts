@@ -10,7 +10,7 @@
 //
 // Le prix est celui du produit (ou de la variante de prix) configuré sur Chariow : le montant
 // réellement payé, lu sur l'API, devient le montant de la commande.
-import { config } from "@/lib/config";
+import { chariowProductIds, config } from "@/lib/config";
 import { toMinor } from "@/lib/money";
 import { hmacHex, safeEqual } from "@/lib/tokens";
 import type { Order } from "@/lib/store";
@@ -82,9 +82,9 @@ export function verifyPulseSignature(rawBody: string, header: string | null, sec
 }
 
 function productMatches(s: ChariowSale): boolean {
-  const expected = config.chariow.productId;
-  if (!expected || !s.product) return true;
-  return s.product.id === expected || s.product.slug === expected;
+  const expected = chariowProductIds();
+  if (expected.length === 0 || !s.product) return true;
+  return expected.some((p) => s.product?.id === p || s.product?.slug === p);
 }
 
 /** Traduit une vente lue sur l'API Chariow (source de vérité) en événement. */
@@ -133,13 +133,14 @@ export const chariowProvider: PaymentProvider = {
   pricedByProvider: true,
   isConfigured: () => Boolean(config.chariow.apiKey && config.chariow.productId),
 
-  async createCheckout({ order, successUrl, phone }) {
+  async createCheckout({ order, successUrl, phone, productId }) {
     if (!phone?.number || !phone.country) throw new CheckoutRefusedError("Indiquez votre numéro de téléphone.");
-    const variant = config.chariow.priceVariants[order.market];
+    // Les variantes de prix ne concernent que le produit par défaut (DIGITAL CASH 2027).
+    const variant = productId ? undefined : config.chariow.priceVariants[order.market];
     const r = await api<CheckoutResponse>("/checkout", {
       method: "POST",
       body: JSON.stringify({
-        product_id: config.chariow.productId,
+        product_id: productId ?? config.chariow.productId,
         email: order.customer_email,
         ...splitName(order.customer_name),
         phone: { number: phone.number, country_code: phone.country },
@@ -156,7 +157,7 @@ export const chariowProvider: PaymentProvider = {
     const d = r.data;
     if (d.step === "already_purchased") {
       throw new CheckoutRefusedError(
-        d.message ?? "Cette adresse email a déjà acheté le guide. Retrouvez-le dans l'email de confirmation Chariow.",
+        d.message ?? "Cette adresse email a déjà acheté ce guide. Retrouvez-le dans l'email de confirmation Chariow.",
       );
     }
     const url = d.payment?.checkout_url;

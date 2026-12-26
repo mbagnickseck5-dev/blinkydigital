@@ -3,7 +3,7 @@
 // le statut est toujours relu sur l'API Chariow authentifiée, jamais déduit du navigateur.
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { config } from "@/lib/config";
+import { chariowProductIds, config } from "@/lib/config";
 import type { Market } from "@/lib/catalog";
 import { toMinor } from "@/lib/money";
 import { chariowProvider, getSale } from "@/lib/payments/chariow";
@@ -24,6 +24,9 @@ export async function createDirectCheckout(input: {
   email: string;
   phone: { country: string; number: string } | null;
   ip: string;
+  /** Produit Chariow à vendre (par défaut : DIGITAL CASH 2027). */
+  productId?: string;
+  productName?: string;
 }) {
   const now = new Date().toISOString();
   // Commande « virtuelle » : uniquement ce dont Chariow a besoin, rien n'est enregistré chez nous.
@@ -49,7 +52,8 @@ export async function createDirectCheckout(input: {
     order,
     successUrl: `${config.siteUrl}/merci`,
     cancelUrl: `${config.siteUrl}/merci?annule=1`,
-    productName: "DIGITAL CASH 2027",
+    productName: input.productName ?? "DIGITAL CASH 2027",
+    productId: input.productId,
     phone: input.phone,
   });
   if (!session.sessionId) throw new Error("Chariow n'a pas renvoyé d'identifiant de vente");
@@ -59,7 +63,8 @@ export async function createDirectCheckout(input: {
 export async function directStatus(saleId: string) {
   const s = await getSale(saleId);
   const paid = s.status === "completed" || s.status === "settled";
-  const productOk = !s.product || s.product.id === config.chariow.productId || s.product.slug === config.chariow.productId;
+  const ids = chariowProductIds();
+  const productOk = !s.product || ids.some((p) => s.product?.id === p || s.product?.slug === p);
   const status = paid && productOk ? "paid" : s.status === "failed" || s.status === "abandoned" ? "failed" : "pending";
   const currency = s.amount?.currency?.toUpperCase() ?? "XOF";
   const dl = typeof s.download === "string" ? s.download : s.download?.url ?? null;

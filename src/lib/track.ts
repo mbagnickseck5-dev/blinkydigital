@@ -16,28 +16,31 @@ export function getConsent(): "granted" | "denied" | null {
   return v === "granted" || v === "denied" ? v : null;
 }
 
-const META: Record<string, string> = { ViewContent: "ViewContent", InitiateCheckout: "InitiateCheckout", Purchase: "Purchase" };
-const TIKTOK: Record<string, string> = { ViewContent: "ViewContent", InitiateCheckout: "InitiateCheckout", Purchase: "CompletePayment" };
-const GA: Record<string, string> = { ViewContent: "view_item", InitiateCheckout: "begin_checkout", Purchase: "purchase" };
+const META: Record<string, string> = { ViewContent: "ViewContent", AddToCart: "AddToCart", InitiateCheckout: "InitiateCheckout", Purchase: "Purchase" };
+const TIKTOK: Record<string, string> = { ViewContent: "ViewContent", AddToCart: "AddToCart", InitiateCheckout: "InitiateCheckout", Purchase: "CompletePayment" };
+const GA: Record<string, string> = { ViewContent: "view_item", AddToCart: "add_to_cart", InitiateCheckout: "begin_checkout", Purchase: "purchase" };
+
+const PRODUCT_ID = "ia-commercant";
+const PRODUCT_NAME = "L'IA du commerçant";
 
 function send(name: string, p: Params) {
   const w = window as W;
-  const content = { content_ids: ["digital-cash-2027"], content_type: "product", content_name: p.contentName ?? "DIGITAL CASH 2027" };
+  const content = { content_ids: [PRODUCT_ID], content_type: "product", content_name: p.contentName ?? PRODUCT_NAME };
   const money = p.value !== undefined ? { value: p.value, currency: p.currency } : {};
   w.fbq?.("track", META[name], { ...content, ...money }, p.eventId ? { eventID: p.eventId } : undefined);
   w.ttq?.track(TIKTOK[name], {
-    contents: [{ content_id: "digital-cash-2027", content_type: "product", content_name: "DIGITAL CASH 2027" }],
+    contents: [{ content_id: PRODUCT_ID, content_type: "product", content_name: PRODUCT_NAME }],
     ...money,
     ...(p.eventId ? { event_id: p.eventId } : {}),
   });
   w.gtag?.("event", GA[name], {
     ...money,
     ...(p.eventId ? { transaction_id: p.eventId } : {}),
-    items: [{ item_id: "digital-cash-2027", item_name: "DIGITAL CASH 2027", price: p.value, quantity: 1 }],
+    items: [{ item_id: PRODUCT_ID, item_name: PRODUCT_NAME, price: p.value, quantity: 1 }],
   });
 }
 
-export function track(name: "ViewContent" | "InitiateCheckout" | "Purchase", p: Params = {}) {
+export function track(name: "ViewContent" | "AddToCart" | "InitiateCheckout" | "Purchase", p: Params = {}) {
   if (typeof window === "undefined") return;
   const w = window as W;
   if (w.__dcReady) send(name, p);

@@ -85,19 +85,19 @@ export function OrderStatus() {
     return (
       <Card icon="check" tone="ok" title="Paiement confirmé, merci !">
         {data.test && <TestBadge />}
-        <p>Votre ebook DIGITAL CASH 2027 est prêt.</p>
+        <p>Votre guide est prêt.</p>
         {(!data.direct || data.downloadUrl) && (
         <a
           href={data.direct ? data.downloadUrl! : `/api/telecharger?commande=${id}&cle=${encodeURIComponent(key)}`}
           {...(data.direct ? { target: "_blank", rel: "noopener" } : {})}
           className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-violet px-7 py-4 text-lg font-bold text-white shadow-xl shadow-violet/30 hover:bg-violet-400"
         >
-          <Icon name="download" /> Télécharger mon ebook
+          <Icon name="download" /> Télécharger mon guide
         </a>
         )}
         <p className="mt-5 text-sm text-white/60">
           {data.direct
-            ? `Votre accès à l'ebook a été envoyé${data.email ? ` à ${data.email}` : " par email"} (pensez à vérifier vos spams).`
+            ? `Votre accès au guide a été envoyé${data.email ? ` à ${data.email}` : " par email"} (pensez à vérifier vos spams).`
             : data.emailSent
             ? `Un lien de téléchargement a aussi été envoyé à ${data.email} (pensez à vérifier vos spams).`
             : `Un email de confirmation va être envoyé à ${data.email}.`}
