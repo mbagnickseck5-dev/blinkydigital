@@ -290,7 +290,7 @@ export default function EcommerceAfrica2027Page() {
                     <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-[#9A7428]">Qui est derrière la méthode</p>
                     <h2 className={`${sf} mt-2 text-3xl sm:text-5xl`}>Mbagnick Seck &amp; Blinky Academy</h2>
                     <p className="mt-4 leading-relaxed text-[#0B0B0C]/75">
-                      Entrepreneur du commerce en ligne au Sénégal et au Maroc, Mbagnick gère au quotidien des boutiques (Dakar Trend, Morocco Trend), une agence qui crée des sites pour des commerçants (Blinky Agence) et Blinky Academy, qui forme au e-commerce.
+                      Entrepreneur du commerce en ligne au Sénégal et au Maroc, Mbagnick gère au quotidien des boutiques (Dakar Trend, Morocco Trend), une agence qui crée des sites pour des commerçants (Blinky Agence) et Blinky Academy, qui forme au e-commerce. Depuis août 2026, l&apos;une de ses boutiques Shopify a dépassé 1 500 commandes et 20 millions FCFA de chiffre d&apos;affaires (données Shopify arrondies ; du chiffre d&apos;affaires, pas du bénéfice).
                     </p>
                     <p className="mt-3 leading-relaxed text-[#0B0B0C]/75">
                       Cette méthode reprend ce qui se vit vraiment sur le terrain : confirmer, livrer, encaisser, et savoir chaque soir combien on a gagné.
