@@ -127,6 +127,12 @@ export const IA_MARKETS: Market[] = [
  */
 export const IA_LAUNCH_END = "2027-01-31T23:59:59Z";
 
+/** Guide « Cuisine Business 2027 » : produit Chariow à 2 500 FCFA . */
+export const CUISINE_PRODUCT = { slug: "cuisine-business-2027", name: "Cuisine Business 2027" };
+export const CUISINE_MARKETS: Market[] = [
+  { code: "SN", label: "Afrique", flag: "🌍", currency: "XOF", amount_minor: 2500, compare_at_minor: null, provider: "default", active: true, sort: 1 },
+];
+
 export const IA_INCLUDED = [
   "Guide PDF de 44 pages",
   "100 instructions prêtes à copier dans ChatGPT ou Gemini",

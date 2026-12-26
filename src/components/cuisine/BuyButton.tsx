@@ -1,63 +1,33 @@
 "use client";
 
-import { useEffect } from "react";
-import { track } from "@/lib/track";
+import { useEffect, useState } from "react";
+import { useOrder } from "@/components/ia/Order";
 import { NUMBER } from "@/components/landing/WhatsAppButton";
+import { track } from "@/lib/track";
 
 const CONTENT = { contentId: "cuisine-business-2027", contentName: "Cuisine Business 2027", value: 2500, currency: "XOF" };
-
-/** Produit Chariow du guide (widget de paiement fourni par Chariow). */
-const CHARIOW = { productId: "prd_v00oc735", storeDomain: "gfwezhrj.mychariow.market" };
-const WIDGET_JS = "https://js.chariowcdn.com/v1/widget.min.js";
-const WIDGET_CSS = "https://js.chariowcdn.com/v1/widget.min.css";
 export const WA_ORDER = `https://wa.me/${NUMBER}?text=${encodeURIComponent("Bonjour, je veux le guide « Cuisine Business 2027 » à 2 500 FCFA.")}`;
 
 /**
- * Bouton de paiement Chariow (une seule fois par page, id imposé par Chariow).
- * Le script est rechargé à chaque affichage pour que le widget s'initialise aussi après une navigation interne.
+ * Bouton d'achat animé (reflet + pulsation) : ouvre directement le formulaire de paiement
+ * (nom, e-mail, téléphone) puis la page de paiement Chariow.
  */
-export function ChariowWidget() {
-  useEffect(() => {
-    if (!document.querySelector(`link[href="${WIDGET_CSS}"]`)) {
-      const link = document.createElement("link");
-      link.rel = "stylesheet";
-      link.href = WIDGET_CSS;
-      document.head.appendChild(link);
-    }
-    document.querySelectorAll(`script[data-chariow-widget]`).forEach((s) => s.remove());
-    const script = document.createElement("script");
-    script.src = WIDGET_JS;
-    script.async = true;
-    script.dataset.chariowWidget = "1";
-    document.head.appendChild(script);
-  }, []);
+export function BuyButton({ children = "Acheter maintenant · 2 500 FCFA", className = "", dark = false }: { children?: React.ReactNode; className?: string; dark?: boolean }) {
+  const { open } = useOrder();
   return (
-    <div onClickCapture={() => track("InitiateCheckout", CONTENT)}>
-      <div
-        id="chariow-widget"
-        data-product-id={CHARIOW.productId}
-        data-store-domain={CHARIOW.storeDomain}
-        data-style="tap"
-        data-border-style="rounded"
-        data-cta-width="xs"
-        data-background-color="#FFFFFF"
-        data-cta-animation="shine"
-        data-locale="fr"
-        data-primary-color="#ffcc00"
-      />
-    </div>
-  );
-}
-
-/** Bouton qui ramène au bloc de paiement Chariow (#commander). */
-export function BuyButton({ children = "Je veux le guide · 2 500 FCFA", className = "" }: { children?: React.ReactNode; className?: string }) {
-  return (
-    <a
-      href="#commander"
-      className={`inline-flex items-center justify-center rounded-full bg-[#D4AF37] px-7 py-4 text-base font-extrabold text-[#0B0B0B] shadow-[0_18px_50px_-18px_rgba(212,175,55,0.9)] transition hover:bg-[#e2c255] ${className}`}
+    <button
+      type="button"
+      onClick={open}
+      className={`buy-pulse group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-full px-7 py-4 text-base font-extrabold transition hover:-translate-y-0.5 active:translate-y-0 ${
+        dark ? "bg-[#0B0B0B] text-white hover:bg-black/85" : "bg-[#D4AF37] text-[#0B0B0B] hover:bg-[#e2c255]"
+      } ${className}`}
     >
-      {children}
-    </a>
+      <span aria-hidden className="cta-shine absolute inset-0" />
+      <span className="relative">{children}</span>
+      <svg aria-hidden viewBox="0 0 24 24" className="relative h-5 w-5 transition group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M5 12h14M13 6l6 6-6 6" />
+      </svg>
+    </button>
   );
 }
 
@@ -69,16 +39,39 @@ export function CuisineViewContent() {
   return null;
 }
 
-/** Barre d'achat fixe en bas de l'écran sur mobile. */
-export function StickyBuy() {
+/** Bandeau en haut de page : accès immédiat + Ramadan qui approche (sans fausse rareté). */
+export function UrgencyBanner() {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0B0B0B]/95 p-3 backdrop-blur md:hidden">
+    <div className="bg-[#D4AF37] px-3 py-2 text-center text-[13px] font-bold leading-snug text-[#0B0B0B]">
+      🌙 Ramadan 2027 arrive début février : prépare tes produits maintenant.
+    </div>
+  );
+}
+
+/** Barre d'achat fixe en bas de l'écran sur mobile, après le premier écran. */
+export function StickyBuy() {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const hero = document.getElementById("commander");
+    if (!hero) return;
+    const io = new IntersectionObserver(([e]) => setVisible(!e.isIntersecting && e.boundingClientRect.top < 0));
+    io.observe(hero);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div
+      className={`fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0B0B0B]/95 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur transition-transform duration-300 md:hidden ${
+        visible ? "translate-y-0" : "translate-y-full"
+      }`}
+    >
       <div className="flex items-center justify-between gap-3">
-        <div className="text-white">
-          <p className="text-xs text-white/60">Cuisine Business 2027</p>
-          <p className="font-extrabold">2 500 FCFA</p>
+        <div className="min-w-0 text-white">
+          <p className="text-lg font-extrabold leading-tight">
+            2 500 FCFA
+          </p>
+          <p className="truncate text-[11px] text-[#D4AF37]">Accès immédiat par e-mail</p>
         </div>
-        <BuyButton className="!px-5 !py-3 !text-sm">Je le veux</BuyButton>
+        <BuyButton className="shrink-0 !px-5 !py-3 !text-sm">Acheter maintenant</BuyButton>
       </div>
     </div>
   );
