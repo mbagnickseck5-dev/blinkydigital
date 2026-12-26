@@ -20,6 +20,19 @@ export type CatalogProduct = {
 
 export const PRODUCTS: CatalogProduct[] = [
   {
+    slug: "ecommerce-africa-2027",
+    href: "/ecommerce-africa-2027",
+    name: "E-COMMERCE AFRICA 2027",
+    tagline: "La méthode complète pour lancer, gérer et développer une boutique en ligne adaptée aux réalités africaines : produit, marge, pubs, confirmation, livraison.",
+    format: "Ebook 147 pages + 10 bonus (Excel, scripts, prompts)",
+    price: "7 900 FCFA",
+    image: "/ecommerce-africa-2027/vignette.webp",
+    imageAlt: "Couverture de l'ebook E-COMMERCE AFRICA 2027",
+    tag: "Premium",
+    // Caché de l'accueil tant que le produit Chariow n'est pas créé et validé par Mbagnick.
+    visible: false,
+  },
+  {
     slug: "cuisine-business-2027",
     href: "/cuisine-business-2027",
     name: "Cuisine Business 2027",

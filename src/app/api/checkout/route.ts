@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { config, isDirectChariow, isIaReady, isSupabaseConfigured } from "@/lib/config";
+import { config, isDirectChariow, isEcaReady, isIaReady, isSupabaseConfigured } from "@/lib/config";
 import { createDirectCheckout } from "@/lib/direct-chariow";
-import { CUISINE_MARKETS, CUISINE_PRODUCT, IA_MARKETS, IA_PRODUCT, PRODUCT } from "@/lib/catalog";
+import { CUISINE_MARKETS, CUISINE_PRODUCT, ECA_MARKETS, ECA_PRODUCT, IA_MARKETS, IA_PRODUCT, PRODUCT } from "@/lib/catalog";
 import { providerForMarket } from "@/lib/payments";
 import { CheckoutRefusedError } from "@/lib/payments/types";
 import { normalizePromo, PromoError, quote } from "@/lib/pricing";
@@ -13,7 +13,7 @@ const str = (max: number) => z.string().trim().max(max);
 
 const Body = z.object({
   market: str(8),
-  product: z.enum(["digital-cash", "ia-commercant", "cuisine-business-2027"]).optional(),
+  product: z.enum(["digital-cash", "ia-commercant", "cuisine-business-2027", "ecommerce-africa-2027"]).optional(),
   name: str(80).min(2, "Indiquez votre nom."),
   email: z.string().trim().toLowerCase().email("Adresse email invalide.").max(160),
   phone: z
@@ -63,6 +63,30 @@ export async function POST(req: NextRequest) {
   const phoneDigits = b.phone ? b.phone.number.replace(/\D/g, "") : "";
   if (b.phone && (phoneDigits.length < 6 || phoneDigits.length > 15)) return fail("Numéro de téléphone invalide.");
   const phone = b.phone && phoneDigits ? { country: b.phone.country, number: nationalNumber(phoneDigits, b.phone.country) } : null;
+
+  if (b.product === "ecommerce-africa-2027") {
+    // « E-COMMERCE AFRICA 2027 » : vente directe Chariow (Chariow livre le pack ebook + bonus).
+    if (!isEcaReady() || !config.chariow.productIdEca) return fail("Les commandes ouvrent très bientôt. Écrivez-nous sur WhatsApp.", 503);
+    const m = ECA_MARKETS.find((x) => x.code === b.market && x.active);
+    if (!m) return fail("Marché indisponible.");
+    if (!phone) return fail("Indiquez votre numéro de téléphone.");
+    try {
+      const d = await createDirectCheckout({
+        market: m,
+        name: b.name,
+        email: b.email,
+        phone,
+        ip: (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim(),
+        productId: config.chariow.productIdEca,
+        productName: ECA_PRODUCT.name,
+      });
+      return NextResponse.json({ orderId: d.saleId, accessKey: d.key, checkoutUrl: d.url, test: false, embed: d.embeddable, value: m.amount_minor, currency: m.currency });
+    } catch (e) {
+      if (e instanceof CheckoutRefusedError) return fail(e.message, 409);
+      console.error("Chariow (E-COMMERCE AFRICA 2027)", e);
+      return fail("Le prestataire de paiement ne répond pas. Réessayez dans un instant.", 502);
+    }
+  }
 
   if (b.product === "cuisine-business-2027") {
     // Guide « Cuisine Business 2027 » : vente directe Chariow (Chariow livre le PDF et l'Excel).

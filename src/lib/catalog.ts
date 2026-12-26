@@ -133,6 +133,15 @@ export const CUISINE_MARKETS: Market[] = [
   { code: "SN", label: "Afrique", flag: "🌍", currency: "XOF", amount_minor: 2500, compare_at_minor: null, provider: "default", active: true, sort: 1 },
 ];
 
+// ---------------------------------------------------------------------------
+// « E-COMMERCE AFRICA 2027 » : ebook 147 pages + 10 bonus (offre Standard).
+// L'offre Business (19 900 FCFA) n'est pas vendue tant que ses vidéos, son groupe privé et
+// son accompagnement n'existent pas.
+export const ECA_PRODUCT = { slug: "ecommerce-africa-2027", name: "E-COMMERCE AFRICA 2027" };
+export const ECA_MARKETS: Market[] = [
+  { code: "SN", label: "Afrique", flag: "🌍", currency: "XOF", amount_minor: 7900, compare_at_minor: null, provider: "default", active: true, sort: 1 },
+];
+
 export const IA_INCLUDED = [
   "Guide PDF de 44 pages",
   "100 instructions prêtes à copier dans ChatGPT ou Gemini",
