@@ -33,7 +33,7 @@ export const config = {
     productIdIA: env("CHARIOW_PRODUCT_ID_IA") ?? "prd_eo2qor8c",
     productIdCuisine: env("CHARIOW_PRODUCT_ID_CUISINE") ?? "prd_v00oc735",
     /** Produit Chariow « E-COMMERCE AFRICA 2027 » (offre Standard). Ventes fermées tant qu'il manque. */
-    productIdEca: env("CHARIOW_PRODUCT_ID_ECA"),
+    productIdEca: env("CHARIOW_PRODUCT_ID_ECA") ?? "prd_i61euj3e",
     /** Facultatif : variantes de prix par marché, ex. "SN:pv_x,MA:pv_y,EU:pv_z". */
     priceVariants: Object.fromEntries(
       (env("CHARIOW_PRICE_VARIANTS") ?? "")
